@@ -35,7 +35,8 @@
       "tw_reels_1_noon",
       "tw_reels_2_afternoon",
       "tw_photo_2_evening",
-      "tw_reels_3_primetime"
+      "tw_reels_3_primetime",
+      "tw_photo_3_night"
     ]
   },
   "used_images": [
@@ -110,6 +111,7 @@
     "canan_meta_33_evening_shopping_lights.jpg",
     "canan_meta_18_art_museum_exhibition.jpg",
     "canan_sk_38_white_lace_coral_corset_black_skirt_sofa.jpg",
-    "canan_meta_21_car_drive_coffee_break.jpg"
+    "canan_meta_21_car_drive_coffee_break.jpg",
+    "canan_meta_28_cat_cafe_istanbul.jpg"
   ]
 }
