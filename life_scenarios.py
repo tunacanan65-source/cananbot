@@ -3868,6 +3868,138 @@ SCENARIOS = [
         "caption": "Boğaz manzarasına karşı bordo elbisemle keyifli bir akşam yemeği! 🌃🍽️ Zarafet sadelikte gizli diyenlerdenim. Bordo tonları kış akşamlarına sizce de çok yakışmıyor mu? 👇✨",
         "tags": '#boğaz #akşamyemeği #zarafet #bordoelbise #istanbul #canantuna #keşfet'
     },
+    {
+        "id": 'meta_safe_25_balkon_turk_kahvaltisi',
+        "category": 'ev',
+        "type": 'video',
+        "bold": False,
+        "hook": "Balkonda sıcacık Türk kahvaltısı! Simit mi çay mı?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_25_turkish_breakfast_balcony.jpg'),
+        "signatures": ["güneşli balkonda sıcacık simit ve demli çayla türk kahvaltısı"],
+        "caption": "Güneşli balkonda sıcacık simit, zeytin ve demli çayla Türk kahvaltısı! 🥯☕ Güne böyle huzurlu başlamanın yerini hiçbir şey tutmuyor. Senin kahvaltı sofranda olmazsa olmaz ne var? 👇✨",
+        "tags": '#türkkahvaltısı #kahvaltı #simit #çay #istanbul #günaydın #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_26_ortakoy_sahil_kahve',
+        "category": 'sokak',
+        "type": 'photo',
+        "bold": False,
+        "hook": "Ortaköy sahilinde sıcak kahve! İstanbul özlenir mi?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_26_ortakoy_waffle_waterfront.jpg'),
+        "signatures": ["ortaköy sahilinde boğaz köprüsüne karşı sıcak kahvem elimde"],
+        "caption": "Ortaköy sahilinde Boğaz köprüsüne karşı sıcak kahvem elimde! ☕🌉 İstanbul'un bu köşesine her geldiğimde aynı huzuru hissediyorum. Ortaköy'de en çok neyi seversin? 👇✨",
+        "tags": '#ortaköy #boğaz #istanbul #kahve #kaban #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_27_mutfak_kurabiye_pisirme',
+        "category": 'ev',
+        "type": 'video',
+        "bold": False,
+        "hook": "Fırından taze kurabiye çıktı! Çayın yanına gelir misin?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_27_home_baking_cookies.jpg'),
+        "signatures": ["mutfakta bütün evi saran taze damla çikolatalı kurabiye kokusu"],
+        "caption": "Mutfakta bütün evi saran taze damla çikolatalı kurabiye kokusu! 🍪✨ Fırından yeni çıktı, yanına bir de çay demledim mi keyif tamam. Ev yapımı kurabiye mi kek mi? 👇",
+        "tags": '#kurabiye #mutfak #evyapımı #tatlı #evhali #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_28_istanbul_sokak_kedisi',
+        "category": 'lifestyle',
+        "type": 'photo',
+        "bold": False,
+        "hook": "İstanbul'un en tatlı misafiri! Kedileri sever misin?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_28_cat_cafe_istanbul.jpg'),
+        "signatures": ["kafe köşesinde yanıma gelen bu tatlı tekir kedi günümü güzelleştirdi"],
+        "caption": "Kafe köşesinde yanıma gelen bu tatlı tekir kedi günümü güzelleştirdi! 🐱❤️ İstanbul'u İstanbul yapan en güzel şeylerden biri bu can dostlarımız. Senin de sevdiğin bir sokak kedisi var mı? 👇",
+        "tags": '#istanbulkedileri #kedi #hayvansevgisi #istanbul #günlükyaşam #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_29_yagmurlu_galata_semsiye',
+        "category": 'sokak',
+        "type": 'video',
+        "bold": False,
+        "hook": "Yağmurlu Galata akşamı! Yağmuru sevenler burada mı?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_29_rainy_umbrella_istiklal.jpg'),
+        "signatures": ["yağmurlu bir istanbul akşamında şemsiyemle galata sokakları"],
+        "caption": "Yağmurlu bir İstanbul akşamında şemsiyemle Galata sokakları! 🌧️☂️ Islak taşlara yansıyan ışıkların havası bir başka güzel oluyor. Yağmurlu havayı sever misin yoksa güneşçi misin? 👇✨",
+        "tags": '#yağmur #galata #istanbul #trençkot #akşamyürüyüşü #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_30_kitapci_raflar_arasi',
+        "category": 'hobi',
+        "type": 'photo',
+        "bold": False,
+        "hook": "Kitapçıda saatlerce kaybolanlar! Yeni kitap önerin var mı?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_30_bookshop_browsing_shelves.jpg'),
+        "signatures": ["kitapçı raflarının arasında yeni bir hikaye ararken zaman duruyor"],
+        "caption": "Kitapçı raflarının arasında yeni bir hikâye ararken zaman duruyor! 📚✨ Kâğıt kokusu insana garip bir huzur veriyor. Bana mutlaka oku dediğin bir kitap yazar mısın? 👇",
+        "tags": '#kitapçı #kitapönerisi #okumak #kültür #istanbul #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_31_ev_camasir_duzen',
+        "category": 'ev',
+        "type": 'video',
+        "bold": False,
+        "hook": "Tertemiz havlular ve ev düzeni! Düzenli olmak huzur değil mi?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_31_home_folding_laundry.jpg'),
+        "signatures": ["mis gibi yıkanmış havlu ve kazakları katlayıp yerleştirme vakti"],
+        "caption": "Mis gibi yıkanmış havlu ve kazakları katlayıp yerleştirme vakti! 🧺✨ Ev düzenli olunca insanın ruhu da dinleniyor. Sen çamaşır katlamayı sever misin yoksa en son bıraktığın iş mi? 👇",
+        "tags": '#evdüzeni #temizlik #evhali #günlükvlog #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_32_balat_renkli_sokaklar',
+        "category": 'sokak',
+        "type": 'photo',
+        "bold": False,
+        "hook": "Balat'ın renkli sokakları! Buraya hiç geldin mi?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_32_balat_colorful_streets.jpg'),
+        "signatures": ["balat'ın renkli ahşap evleri ve merdivenleri arasında keyifli bir tur"],
+        "caption": "Balat'ın renkli ahşap evleri ve merdivenleri arasında keyifli bir tur! 🏘️💛 Her köşesi ayrı bir fotoğraf karesi gibi. İstanbul'da en sevdiğin tarihî semt hangisi? 👇✨",
+        "tags": '#balat #istanbul #gezi #sokakmodası #sonbahar #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_33_aksam_isikli_alisveris',
+        "category": 'gece',
+        "type": 'photo',
+        "bold": False,
+        "hook": "Akşam ışıkları ve küçük bir alışveriş turu! Kabanım nasıl?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_33_evening_shopping_lights.jpg'),
+        "signatures": ["akşam ışıklı caddede küçük bir alışveriş yürüyüşü yaptım"],
+        "caption": "Akşam ışıklı caddede küçük bir alışveriş yürüyüşü yaptım! 🛍️✨ Siyah kaban ve krem atkı ikilisi kışın kurtarıcısı. Alışverişi mağazadan mı yoksa internetten mi yapmayı seversin? 👇",
+        "tags": '#alışveriş #kışkombini #siyahkaban #istanbul #şıklık #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_34_evde_suluboya_hobi',
+        "category": 'hobi',
+        "type": 'photo',
+        "bold": False,
+        "hook": "Pencere kenarında suluboya zamanı! Senin hobin ne?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_34_home_painting_hobby.jpg'),
+        "signatures": ["pencere kenarında fırçaları çıkarıp biraz suluboya resim yaptım"],
+        "caption": "Pencere kenarında fırçaları çıkarıp biraz suluboya resim yaptım! 🎨🖌️ Telefonu kenara bırakıp böyle bir hobiyle uğraşmak kafayı müthiş dinlendiriyor. Senin en sevdiğin hobi hangisi? 👇",
+        "tags": '#suluboya #resim #hobi #sanat #evkeyfi #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_35_misir_carsisi_aktar',
+        "category": 'sokak',
+        "type": 'video',
+        "bold": False,
+        "hook": "Mısır Çarşısı'nda kış çayları! En sevdiğin bitki çayı ne?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_35_spice_bazaar_herbal_tea.jpg'),
+        "signatures": ["mısır çarşısı'nın mis gibi baharat ve bitki çayı kokuları arasında"],
+        "caption": "Mısır Çarşısı'nın mis gibi baharat ve bitki çayı kokuları arasında kış alışverişi! 🍵🌿 Ihlamur, adaçayı, kuşburnu derken elim dolu dönüyorum. Kışın en çok hangi bitki çayını içersin? 👇",
+        "tags": '#mısırçarşısı #bitkiçayı #istanbul #kışçayı #gezi #canantuna #keşfet'
+    },
+    {
+        "id": 'meta_safe_36_uskudar_kiz_kulesi_gunbatimi',
+        "category": 'sokak',
+        "type": 'video',
+        "bold": False,
+        "hook": "Kız Kulesi karşısında gün batımı! Bu manzaraya kaç puan?",
+        "image_path": os.path.join(IMAGES_DIR, 'canan_meta_36_sunset_pier_istanbul.jpg'),
+        "signatures": ["üsküdar sahilinde kız kulesi'ne karşı altın saat gün batımı"],
+        "caption": "Üsküdar sahilinde Kız Kulesi'ne karşı altın saat gün batımı! 🌅✨ İstanbul'da günü kapatmak için bundan daha güzel bir manzara düşünemiyorum. Sence İstanbul'un en güzel gün batımı nereden izlenir? 👇",
+        "tags": '#üsküdar #kızkulesi #günbatımı #boğaz #istanbul #canantuna #keşfet'
+    },
 ]
 
 
