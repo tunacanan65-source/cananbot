@@ -512,6 +512,14 @@ def pick_companion_images(
         and os.path.abspath(os.path.join(IMAGES_DIR, f)) != primary_abs
         and (not meta_safe_only or is_meta_safe_image(f))
     ])
+    # Kök dizine yüklenmiş canan_meta_* görselleri varsa (Render/GitHub kök yükleme uyumluluğu) onları da dahil et
+    existing_names = {os.path.basename(p) for p in all_imgs}
+    for f in sorted(os.listdir(BASE_DIR)):
+        if f.lower().startswith("canan_meta_") and f.lower().endswith((".jpg", ".jpeg", ".png")):
+            fp = os.path.join(BASE_DIR, f)
+            if f not in existing_names and os.path.abspath(fp) != primary_abs and (not meta_safe_only or is_meta_safe_image(f)):
+                all_imgs.append(fp)
+                existing_names.add(f)
 
     is_cousin = "canan_cousin_" in primary_fname.lower()
     if is_cousin:
@@ -600,7 +608,8 @@ def create_reels_video(
     companion_images: list = None,
     hook_text: str = None,
     custom_scene_hooks: list = None,
-    exclude_filenames: set = None
+    exclude_filenames: set = None,
+    meta_safe_only: bool = False
 ) -> str:
     """
     Facebook & Instagram Para Kazanma ve Yüksek Etkileşim Kriterlerine Özel:
@@ -620,7 +629,8 @@ def create_reels_video(
         image_path,
         count=3,
         extra_candidates=companion_images,
-        exclude_filenames=exclude_filenames
+        exclude_filenames=exclude_filenames,
+        meta_safe_only=meta_safe_only
     )
     scene_images = [image_path] + companions
     # Kullanılan 4 görselin tamamını 30 günlük karantinaya kaydet!

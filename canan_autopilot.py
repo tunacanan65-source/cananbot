@@ -241,6 +241,15 @@ def pick_next_scenario(force_type: str = None, meta_safe_only: bool = True) -> d
         if sc.get("image_path") and os.path.exists(sc.get("image_path"))
         and (not meta_safe_only or create_canan_reel.is_meta_safe_image(sc.get("image_path", "")))
     ]
+    # Kök dizine yüklenmiş canan_meta_* görselleri varsa (assets/images yerine kökteyse) yollarını otomatik çöz
+    for sc in life_scenarios.SCENARIOS:
+        ip = sc.get("image_path", "")
+        if ip and not os.path.exists(ip):
+            root_alt = os.path.join(BASE_DIR, os.path.basename(ip))
+            if os.path.exists(root_alt) and (not meta_safe_only or create_canan_reel.is_meta_safe_image(root_alt)):
+                sc_copy = dict(sc)
+                sc_copy["image_path"] = root_alt
+                all_scenarios.append(sc_copy)
     if not all_scenarios:
         return None
 
@@ -706,7 +715,8 @@ def run_single_autopilot_post(force_type: str = None):
             companion_images=planned_companions,
             hook_text=scenario.get("hook"),
             custom_scene_hooks=scenario.get("scene_hooks"),
-            exclude_filenames=quarantined_files
+            exclude_filenames=quarantined_files,
+            meta_safe_only=True
         )
 
         # 1. Telegram
