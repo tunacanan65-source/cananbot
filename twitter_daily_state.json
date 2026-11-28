@@ -34,7 +34,8 @@
       "tw_photo_1_morning",
       "tw_reels_1_noon",
       "tw_reels_2_afternoon",
-      "tw_photo_2_evening"
+      "tw_photo_2_evening",
+      "tw_reels_3_primetime"
     ]
   },
   "used_images": [
@@ -105,6 +106,10 @@
     "canan_p1_highangle_barelegs_emerald_corset_bed.jpg",
     "canan_p4_mirror_curve_red_corset_white_lace_leather.jpg",
     "canan_social_shopping_mall_bags.jpg",
-    "canan_bold_black_satin_balcony.jpg"
+    "canan_bold_black_satin_balcony.jpg",
+    "canan_meta_33_evening_shopping_lights.jpg",
+    "canan_meta_18_art_museum_exhibition.jpg",
+    "canan_sk_38_white_lace_coral_corset_black_skirt_sofa.jpg",
+    "canan_meta_21_car_drive_coffee_break.jpg"
   ]
 }
