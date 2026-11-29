@@ -37,6 +37,9 @@
       "tw_photo_2_evening",
       "tw_reels_3_primetime",
       "tw_photo_3_night"
+    ],
+    "2026-11-29": [
+      "tw_photo_1_morning"
     ]
   },
   "used_images": [
@@ -112,6 +115,7 @@
     "canan_meta_18_art_museum_exhibition.jpg",
     "canan_sk_38_white_lace_coral_corset_black_skirt_sofa.jpg",
     "canan_meta_21_car_drive_coffee_break.jpg",
-    "canan_meta_28_cat_cafe_istanbul.jpg"
+    "canan_meta_28_cat_cafe_istanbul.jpg",
+    "canan_meta_06_bebek_brunch_croissant.jpg"
   ]
 }
