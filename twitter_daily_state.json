@@ -42,7 +42,8 @@
       "tw_photo_1_morning",
       "tw_reels_1_noon",
       "tw_reels_2_afternoon",
-      "tw_photo_2_evening"
+      "tw_photo_2_evening",
+      "tw_reels_3_primetime"
     ]
   },
   "used_images": [
@@ -128,6 +129,10 @@
     "canan_sk_08_navy_lace_plaid_school_sofa.jpg",
     "canan_sofa_kneel_14_denim_micro_skirt_white_fishnet_sofa.jpg",
     "canan_sk_18_black_backseam_emerald_corset_bed.jpg",
-    "canan_barelegs_leather_skirt_white_corset_sofa.jpg"
+    "canan_barelegs_leather_skirt_white_corset_sofa.jpg",
+    "canan_meta_22_seaside_jogging_park.jpg",
+    "canan_meta_23_library_study_notebook.jpg",
+    "canan_meta_26_ortakoy_waffle_waterfront.jpg",
+    "canan_sofa_kneel_12_royal_blue_scrunch_leggings_sofa.jpg"
   ]
 }
