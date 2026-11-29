@@ -43,7 +43,8 @@
       "tw_reels_1_noon",
       "tw_reels_2_afternoon",
       "tw_photo_2_evening",
-      "tw_reels_3_primetime"
+      "tw_reels_3_primetime",
+      "tw_photo_3_night"
     ]
   },
   "used_images": [
@@ -133,6 +134,7 @@
     "canan_meta_22_seaside_jogging_park.jpg",
     "canan_meta_23_library_study_notebook.jpg",
     "canan_meta_26_ortakoy_waffle_waterfront.jpg",
-    "canan_sofa_kneel_12_royal_blue_scrunch_leggings_sofa.jpg"
+    "canan_sofa_kneel_12_royal_blue_scrunch_leggings_sofa.jpg",
+    "canan_meta_20_cinema_lobby_popcorn.jpg"
   ]
 }
