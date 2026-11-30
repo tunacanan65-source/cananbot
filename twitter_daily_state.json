@@ -47,7 +47,8 @@
       "tw_photo_3_night"
     ],
     "2026-11-30": [
-      "tw_photo_1_morning"
+      "tw_photo_1_morning",
+      "tw_reels_1_noon"
     ]
   },
   "used_images": [
@@ -139,6 +140,10 @@
     "canan_meta_26_ortakoy_waffle_waterfront.jpg",
     "canan_sofa_kneel_12_royal_blue_scrunch_leggings_sofa.jpg",
     "canan_meta_20_cinema_lobby_popcorn.jpg",
-    "canan_meta_01_bosphorus_trench_coffee.jpg"
+    "canan_meta_01_bosphorus_trench_coffee.jpg",
+    "canan_meta_30_bookshop_browsing_shelves.jpg",
+    "canan_meta_24_bosphorus_dinner_modest.jpg",
+    "canan_meta_36_sunset_pier_istanbul.jpg",
+    "canan_meta_34_home_painting_hobby.jpg"
   ]
 }
