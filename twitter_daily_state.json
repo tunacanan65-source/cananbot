@@ -51,7 +51,8 @@
       "tw_reels_1_noon",
       "tw_reels_2_afternoon",
       "tw_photo_2_evening",
-      "tw_reels_3_primetime"
+      "tw_reels_3_primetime",
+      "tw_photo_3_night"
     ]
   },
   "used_images": [
@@ -156,6 +157,7 @@
     "canan_example_home_ribbed_tight.jpg",
     "canan_sofa_kneel_10_emerald_scrunch_leggings_sofa.jpg",
     "canan_meta_04_galata_evening_coat.jpg",
-    "canan_meta_17_emirgan_park_autumn_walk.jpg"
+    "canan_meta_17_emirgan_park_autumn_walk.jpg",
+    "canan_example_max_bold_glamour.jpg"
   ]
 }
