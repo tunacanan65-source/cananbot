@@ -45,6 +45,9 @@
       "tw_photo_2_evening",
       "tw_reels_3_primetime",
       "tw_photo_3_night"
+    ],
+    "2026-11-30": [
+      "tw_photo_1_morning"
     ]
   },
   "used_images": [
@@ -135,6 +138,7 @@
     "canan_meta_23_library_study_notebook.jpg",
     "canan_meta_26_ortakoy_waffle_waterfront.jpg",
     "canan_sofa_kneel_12_royal_blue_scrunch_leggings_sofa.jpg",
-    "canan_meta_20_cinema_lobby_popcorn.jpg"
+    "canan_meta_20_cinema_lobby_popcorn.jpg",
+    "canan_meta_01_bosphorus_trench_coffee.jpg"
   ]
 }
