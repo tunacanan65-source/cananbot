@@ -50,7 +50,8 @@
       "tw_photo_1_morning",
       "tw_reels_1_noon",
       "tw_reels_2_afternoon",
-      "tw_photo_2_evening"
+      "tw_photo_2_evening",
+      "tw_reels_3_primetime"
     ]
   },
   "used_images": [
@@ -151,6 +152,10 @@
     "canan_cousin_stocking_12_fulltoes_leather_skirts_sofa.jpg",
     "canan_cousin_stocking_11_fulltoes_plaid_garter_bed.jpg",
     "canan_cousin_stocking_03_satin_skirts_burgundy_lace_rug.jpg",
-    "canan_cousin_stocking_14_fulltoes_satin_skirts_red_vs_black_sofa.jpg"
+    "canan_cousin_stocking_14_fulltoes_satin_skirts_red_vs_black_sofa.jpg",
+    "canan_example_home_ribbed_tight.jpg",
+    "canan_sofa_kneel_10_emerald_scrunch_leggings_sofa.jpg",
+    "canan_meta_04_galata_evening_coat.jpg",
+    "canan_meta_17_emirgan_park_autumn_walk.jpg"
   ]
 }
