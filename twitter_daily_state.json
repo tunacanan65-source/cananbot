@@ -56,7 +56,8 @@
     ],
     "2026-12-01": [
       "tw_photo_1_morning",
-      "tw_reels_1_noon"
+      "tw_reels_1_noon",
+      "tw_reels_2_afternoon"
     ]
   },
   "used_images": [
@@ -167,6 +168,10 @@
     "canan_p1_highangle_09_white_lace_plaid_skirt_bed.jpg",
     "canan_meta_07_home_vacuum_cleaning.jpg",
     "canan_sk_15_mocha_lace_cream_leather_sofa.jpg",
-    "canan_sk_23_glasses_touch_burgundy_lace_satin_chair.jpg"
+    "canan_sk_23_glasses_touch_burgundy_lace_satin_chair.jpg",
+    "canan_p1_highangle_10_black_garter_red_leather_bed.jpg",
+    "canan_meta_31_home_folding_laundry.jpg",
+    "canan_meta_25_turkish_breakfast_balcony.jpg",
+    "canan_meta_16_kadikoy_bakery_pastry.jpg"
   ]
 }
