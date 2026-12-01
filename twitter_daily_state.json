@@ -59,7 +59,8 @@
       "tw_reels_1_noon",
       "tw_reels_2_afternoon",
       "tw_photo_2_evening",
-      "tw_reels_3_primetime"
+      "tw_reels_3_primetime",
+      "tw_photo_3_night"
     ]
   },
   "used_images": [
@@ -179,6 +180,7 @@
     "canan_p1_highangle_11_white_fishnet_denim_skirt_sofa.jpg",
     "canan_meta_15_ferry_bosphorus_tea.jpg",
     "canan_meta_03_karakoy_bookstore_tea.jpg",
-    "canan_sk_27_chaise_pull_stocking_white_lace_corset.jpg"
+    "canan_sk_27_chaise_pull_stocking_white_lace_corset.jpg",
+    "canan_p1_highangle_12_burgundy_lace_white_pleated_bed.jpg"
   ]
 }
