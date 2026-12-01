@@ -57,7 +57,8 @@
     "2026-12-01": [
       "tw_photo_1_morning",
       "tw_reels_1_noon",
-      "tw_reels_2_afternoon"
+      "tw_reels_2_afternoon",
+      "tw_photo_2_evening"
     ]
   },
   "used_images": [
@@ -172,6 +173,7 @@
     "canan_p1_highangle_10_black_garter_red_leather_bed.jpg",
     "canan_meta_31_home_folding_laundry.jpg",
     "canan_meta_25_turkish_breakfast_balcony.jpg",
-    "canan_meta_16_kadikoy_bakery_pastry.jpg"
+    "canan_meta_16_kadikoy_bakery_pastry.jpg",
+    "canan_meta_05_office_window_laptop.jpg"
   ]
 }
