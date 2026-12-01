@@ -55,7 +55,8 @@
       "tw_photo_3_night"
     ],
     "2026-12-01": [
-      "tw_photo_1_morning"
+      "tw_photo_1_morning",
+      "tw_reels_1_noon"
     ]
   },
   "used_images": [
@@ -162,6 +163,10 @@
     "canan_meta_04_galata_evening_coat.jpg",
     "canan_meta_17_emirgan_park_autumn_walk.jpg",
     "canan_example_max_bold_glamour.jpg",
-    "canan_meta_29_rainy_umbrella_istiklal.jpg"
+    "canan_meta_29_rainy_umbrella_istiklal.jpg",
+    "canan_p1_highangle_09_white_lace_plaid_skirt_bed.jpg",
+    "canan_meta_07_home_vacuum_cleaning.jpg",
+    "canan_sk_15_mocha_lace_cream_leather_sofa.jpg",
+    "canan_sk_23_glasses_touch_burgundy_lace_satin_chair.jpg"
   ]
 }
