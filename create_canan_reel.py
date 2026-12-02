@@ -209,15 +209,24 @@ def get_short_hook_for_image(
 
     if is_last_scene:
         final_hooks = [
-            "Hazırım! 1, 2, 3 yoksa 4. kare mi? Favorini yaz!",
-            "En çok hangi karede gözün kaldı? Yoruma yaz!",
-            "4 pozdan hangisi 10/10 olmuş? Seç bakalım!",
-            "Baştan sona izledin mi? Favori karen hangisi?"
+            "1, 2, 3 yoksa 4 mü? Yoruma yaz!",
+            "Favori karen hangisi? Numarasını yaz!",
+            "Son kare nasıl olmuş? 10 üzerinden kaç?"
         ]
         return random.choice(final_hooks)
 
     if scene_index == 0 and custom_hook and len(custom_hook.strip()) <= 55:
         return custom_hook.strip()
+
+    if scene_index == 0:
+        first_scene_hooks = [
+            "4. kareye kadar izle, sence hangisi?",
+            "1. mi yoksa son karedeki halim mi?",
+            "Bugünden 4 ayrı kare! En iyisi sonda",
+            "Hangi kare daha doğal? 4'te karar ver!"
+        ]
+        if not any(k in fname for k in ("feet", "polish", "pedi", "toes", "anklet", "bikini", "swim", "pool", "yacht", "beach", "sunbed", "hammock", "shower", "jacuzzi")):
+            return random.choice(first_scene_hooks)
 
     if any(k in fname for k in ("feet", "polish", "pedi", "toes", "anklet")):
         if scene_index == 0:
@@ -314,10 +323,10 @@ def get_short_hook_for_image(
         return random.choice(lounge_hooks)
 
     general_hooks = [
-        "Akşam için hazırlanıyoruz, bu kombin nasıl?",
-        "Bu elbiseyle dışarı çıkılır mı?",
-        "Sence bu renk bana yakışmış mı?",
-        "Tarzıma 10 üzerinden kaç veriyorsun?"
+        "4. kareye kadar izle, sence hangisi?",
+        "1. mi yoksa son karedeki halim mi?",
+        "Bugünden 4 ayrı kare! En iyisi sonda",
+        "Hangi kare daha doğal? 4'te karar ver!"
     ]
     return random.choice(general_hooks)
 
@@ -325,7 +334,7 @@ def get_short_hook_for_image(
 def create_overlay_png(
     text: str,
     out_png_path: str,
-    y_pos: int = 1470,
+    y_pos: int = 1380,
     scene_index: int = None,
     num_scenes: int = None,
     follower_comment: tuple = None
@@ -338,7 +347,7 @@ def create_overlay_png(
     """
     canvas = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
     draw = ImageDraw.Draw(canvas)
-    font_main = _load_font(size=31)
+    font_main = _load_font(size=36)
     font_counter = _load_font(size=28)
 
     # 1. SAĞ ÜST KARE SAYACI (1/4, 2/4, 3/4, 4/4)
@@ -362,7 +371,7 @@ def create_overlay_png(
     if not clean_text:
         clean_text = "Sence nasıl olmuş? Yorumda buluşalım!"
 
-    lines = textwrap.wrap(clean_text, width=34)
+    lines = textwrap.wrap(clean_text, width=30)
     if len(lines) > 2:
         lines = lines[:2]
 
@@ -445,14 +454,14 @@ def get_motion_filter(style_index: int, total_frames: int) -> str:
     sway_x = "+6*sin(on/9)"
     sway_y = "+5*cos(on/11)"
     styles = [
-        f"zoompan=z='min(zoom+0.0010,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2-(ih/zoom/2){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0010,1.15)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/3-(ih/zoom/3){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0008,1.12)':x='(iw-iw/zoom)*(on/{total_frames}){sway_x}':y='ih/2-(ih/zoom/2){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0008,1.12)':x='iw/2-(iw/zoom/2){sway_x}':y='(ih-ih/zoom)*(on/{total_frames}){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='max(1.15-0.0011*on,1.0)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2.3-(ih/zoom/2.3){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0008,1.12)':x='(iw-iw/zoom)*(1-on/{total_frames}){sway_x}':y='ih/2.1-(ih/zoom/2.1){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0009,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='(ih-ih/zoom)*(1-on/{total_frames}){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0009,1.12)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2.5-(ih/zoom/2.5){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}"
+        f"zoompan=z='min(zoom+0.0020,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2-(ih/zoom/2){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
+        f"zoompan=z='min(zoom+0.0020,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/3-(ih/zoom/3){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
+        f"zoompan=z='min(zoom+0.0018,1.12)':x='(iw-iw/zoom)*(on/{total_frames}){sway_x}':y='ih/2-(ih/zoom/2){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
+        f"zoompan=z='min(zoom+0.0018,1.12)':x='iw/2-(iw/zoom/2){sway_x}':y='(ih-ih/zoom)*(on/{total_frames}){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
+        f"zoompan=z='max(1.14-0.0020*on,1.0)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2.3-(ih/zoom/2.3){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
+        f"zoompan=z='min(zoom+0.0018,1.12)':x='(iw-iw/zoom)*(1-on/{total_frames}){sway_x}':y='ih/2.1-(ih/zoom/2.1){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
+        f"zoompan=z='min(zoom+0.0019,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='(ih-ih/zoom)*(1-on/{total_frames}){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
+        f"zoompan=z='min(zoom+0.0019,1.12)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2.5-(ih/zoom/2.5){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}"
     ]
     return styles[style_index % len(styles)]
 
@@ -603,7 +612,7 @@ def create_reels_video(
     image_path: str,
     voice_text: str = None,
     output_mp4: str = None,
-    duration: float = 16.0,
+    duration: float = 8.0,
     motion_index: int = None,
     companion_images: list = None,
     hook_text: str = None,
@@ -648,7 +657,7 @@ def create_reels_video(
     follower_comm = get_follower_comment_for_image(image_path)
 
     print(
-        f"🎬 [4 Sahneli 16sn Karantinalı Reels] Üretiliyor: {[os.path.basename(p) for p in scene_images]} "
+        f"🎬 [4 Sahneli {int(round(duration))}sn Dinamik Reels] Üretiliyor: {[os.path.basename(p) for p in scene_images]} "
         f"| Müzik: {os.path.basename(music_file)}"
     )
 
@@ -675,7 +684,7 @@ def create_reels_video(
             create_overlay_png(
                 scene_hook,
                 overlay_png,
-                y_pos=1470,
+                y_pos=1380,
                 scene_index=idx,
                 num_scenes=num_scenes,
                 follower_comment=(follower_comm if idx == 0 else None)
@@ -683,7 +692,7 @@ def create_reels_video(
             temp_files.append(overlay_png)
 
             filter_complex = (
-                f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,"
+                f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920:(iw-1080)/2:(ih-1920)*0.22,"
                 f"{zoom_filter}[bg];"
                 f"[bg][1:v]overlay=0:0,format=yuv420p[v]"
             )
@@ -716,7 +725,7 @@ def create_reels_video(
         temp_files.append(concat_list_path)
 
         total_dur = scene_duration * num_scenes
-        audio_filter = f"afade=t=in:ss=0:d=1.0,afade=t=out:st={total_dur - 1.5:.2f}:d=1.5,volume=0.85"
+        audio_filter = f"afade=t=in:ss=0:d=0.4,afade=t=out:st={max(0.5, total_dur - 1.0):.2f}:d=1.0,volume=0.85"
 
         cmd_mux = [
             FFMPEG_EXE, "-y",

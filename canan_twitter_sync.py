@@ -14,7 +14,7 @@ import os
 import sys
 import time
 import json
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 # Ağır modüller (canan_autopilot, create_canan_reel, twitter_poster) sadece paylaşım anında yüklenir;
 # böylece buluttaki hızlı "paylaşım vakti geldi mi?" kontrolü saniyeler sürer.
 
@@ -24,18 +24,16 @@ if sys.stdout.encoding != 'utf-8':
     except Exception:
         pass
 
+TR_TZ = timezone(timedelta(hours=3))
 BASE_DIR = os.path.dirname(__file__)
 STATE_FILE = os.path.join(BASE_DIR, "twitter_daily_state.json")
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
+# X (Twitter) spam/shadowban engelini aşmak için günde 2 doğal, temiz, yüksek kaliteli paylaşım:
 TWITTER_DAILY_SLOTS = [
-    {"id": "tw_photo_1_morning",   "hour": 10, "minute": 30, "type": "photo", "label": "1. Görsel (Sabah Fotoğrafı)"},
-    {"id": "tw_reels_1_noon",      "hour": 12, "minute": 30, "type": "video", "label": "1. Reels Videosu (Öğlen 4 Kare)"},
-    {"id": "tw_reels_2_afternoon", "hour": 15, "minute": 0,  "type": "video", "label": "2. Reels Videosu (İkindi 4 Kare)"},
-    {"id": "tw_photo_2_evening",   "hour": 17, "minute": 0,  "type": "photo", "label": "2. Görsel (Akşamüstü Kombin Fotoğrafı)"},
-    {"id": "tw_reels_3_primetime", "hour": 21, "minute": 0,  "type": "video", "label": "3. Reels Videosu (Akşam 4 Kare)"},
-    {"id": "tw_photo_3_night",     "hour": 23, "minute": 0,  "type": "photo", "label": "3. Görsel (Gece / Yatak Odası Fotoğrafı)"},
+    {"id": "tw_photo_1_noon",      "hour": 13, "minute": 30, "type": "photo", "label": "Günlük Fotoğraf (13:30)"},
+    {"id": "tw_reels_1_primetime", "hour": 21, "minute": 0,  "type": "video", "label": "Akşam Reels Videosu (21:00)"},
 ]
 
 
@@ -63,7 +61,7 @@ def post_single_twitter_item(media_type: str = "photo") -> bool:
     state = load_state()
     tw_used = set(state.get("used_images", []))
 
-    scenario = canan_autopilot.pick_next_scenario(force_type=media_type, meta_safe_only=False)
+    scenario = canan_autopilot.pick_next_scenario(force_type=media_type, meta_safe_only=True)
     if not scenario:
         print("⚠️ [Twitter Autopilot] Senaryo bulunamadı.")
         return False
@@ -72,20 +70,21 @@ def post_single_twitter_item(media_type: str = "photo") -> bool:
     if not chosen_img or not os.path.exists(chosen_img):
         return False
 
-    # Eğer bu görsel Twitter'da son zamanlarda kullanıldıysa yeni nesil havuzdan taze bir görsel seç
+    # Eğer bu görsel Twitter'da son zamanlarda kullanıldıysa temiz yeni nesil havuzdan taze bir görsel seç
     images_dir = os.path.join(BASE_DIR, "assets", "images")
     if os.path.basename(chosen_img) in tw_used and os.path.exists(images_dir):
         all_new = sorted([
             os.path.join(images_dir, f)
             for f in os.listdir(images_dir)
             if f.lower().endswith((".jpg", ".jpeg", ".png"))
+            and create_canan_reel.is_meta_safe_image(f)
             and create_canan_reel.is_new_generation_image(f)
             and f not in tw_used
         ])
         if all_new:
             chosen_img = all_new[0]
 
-    caption = f"{scenario.get('caption', '')}\n\n{scenario.get('tags', '')}".strip()
+    caption = (scenario.get("caption") or "").strip()
 
     if media_type == "video":
         out_mp4 = os.path.join(OUTPUT_DIR, f"tw_reel_{int(time.time())}.mp4")
@@ -94,7 +93,8 @@ def post_single_twitter_item(media_type: str = "photo") -> bool:
             chosen_img,
             count=3,
             extra_candidates=scenario.get("companions"),
-            exclude_filenames=quarantined
+            exclude_filenames=quarantined,
+            meta_safe_only=True
         )
         create_canan_reel.create_reels_video(
             chosen_img,
@@ -102,7 +102,8 @@ def post_single_twitter_item(media_type: str = "photo") -> bool:
             companion_images=companions,
             hook_text=scenario.get("hook"),
             custom_scene_hooks=scenario.get("scene_hooks"),
-            exclude_filenames=quarantined
+            exclude_filenames=quarantined,
+            meta_safe_only=True
         )
         res = twitter_poster.post_media_to_twitter(out_mp4, caption)
         if res.get("status") == "success":
@@ -126,8 +127,8 @@ def post_single_twitter_item(media_type: str = "photo") -> bool:
 
 
 def get_due_slots() -> list:
-    """Saati gelmiş (veya kaçmış) ama bugün henüz paylaşılmamış slotları döner."""
-    now = datetime.now()
+    """Saati gelmiş (veya kaçmış) ama bugün henüz paylaşılmamış slotları döner (TR saati)."""
+    now = datetime.now(TR_TZ)
     today_str = now.strftime("%Y-%m-%d")
     now_mins = now.hour * 60 + now.minute
     today_done = load_state().get("posted_slots", {}).get(today_str, [])
@@ -137,7 +138,7 @@ def get_due_slots() -> list:
 
 def check_and_run_due_slots(max_posts: int = 1, gap_seconds: int = 150) -> dict:
     """Saati gelmiş slotları sırayla (en fazla max_posts adet) paylaşır. Sonuç: {'posted': n, 'failed': n}"""
-    now = datetime.now()
+    now = datetime.now(TR_TZ)
     today_str = now.strftime("%Y-%m-%d")
     result = {"posted": 0, "failed": 0}
 
@@ -145,7 +146,7 @@ def check_and_run_due_slots(max_posts: int = 1, gap_seconds: int = 150) -> dict:
         slot_id = slot["id"]
         if result["posted"] or result["failed"]:
             time.sleep(gap_seconds)
-        print(f"🚀 [Twitter 6/Gün Zamanlayıcı] {slot['label']} paylaşılıyor...")
+        print(f"🚀 [Twitter 2/Gün Zamanlayıcı] {slot['label']} paylaşılıyor...")
         ok = post_single_twitter_item(media_type=slot["type"])
         if ok:
             # post_single_twitter_item kullanılan görselleri kaydetti; ezmemek için state'i yeniden oku
@@ -159,7 +160,7 @@ def check_and_run_due_slots(max_posts: int = 1, gap_seconds: int = 150) -> dict:
             state["posted_slots"] = posted_slots
             save_state(state)
             result["posted"] += 1
-            print(f"✅ [Twitter] {slot['label']} tamamlandı! (Bugün: {len(today_done)}/6)")
+            print(f"✅ [Twitter] {slot['label']} tamamlandı! (Bugün: {len(today_done)}/2)")
         else:
             result["failed"] += 1
             print(f"❌ [Twitter] {slot['label']} paylaşılamadı.")

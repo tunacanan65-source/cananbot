@@ -1,4 +1,4 @@
-﻿"""
+"""
 Canan Tuna - Twitter (X) (@canantunau) Otonom Video (Reels) ve Görsel (Fotoğraf) Yükleyici
 - Doğrudan gerçek Chrome profili (twitter_chrome_profile) veya twitter_cookies.json üzerinden çalışır.
 - Hem MP4 Reels videolarını hem de JPG/PNG tekli fotoğrafları yüksek kalitede X'e yükler.
@@ -23,17 +23,19 @@ os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 
 def format_twitter_caption(raw_caption: str) -> str:
-    """Twitter/X 280 karakter sınırına uygun, çekici ve etkileşimli metin hazırlar."""
+    """Twitter/X algoritmasına uygun, hashtag spamsız, doğal ve kısa 1-2 cümlelik metin hazırlar."""
     if not raw_caption:
-        return "Yeni kombinimle 10 üzerinden kaç puan veriyorsunuz? Yoruma yazın 💕✨ #canantuna #kombin #istanbul"
+        return "İstanbul'da güzel bir gün, sizin gününüz nasıl geçiyor?"
 
-    lines = [ln.strip() for ln in raw_caption.strip().splitlines() if ln.strip()]
+    lines = [ln.strip() for ln in raw_caption.strip().splitlines() if ln.strip() and not ln.strip().startswith("#")]
     first_line = lines[0] if lines else ""
-    clean_text = re.sub(r"#\S+", "", first_line).strip()
-    if len(clean_text) > 205:
-        clean_text = clean_text[:202].rstrip() + "..."
-    tweet_text = f"{clean_text}\n\n#canantuna #kombin #keşfet"
-    return tweet_text[:275]
+    clean_text = re.sub(r"#\S+", "", first_line)
+    clean_text = re.sub(r"\s+", " ", clean_text).strip()
+    if not clean_text:
+        clean_text = "Bugünün enerjisi güzel, sizde durumlar nasıl?"
+    if len(clean_text) > 210:
+        clean_text = clean_text[:207].rsplit(" ", 1)[0].rstrip(".,;:") + "..."
+    return clean_text[:260]
 
 
 def post_media_to_twitter(media_path: str, caption: str) -> dict:

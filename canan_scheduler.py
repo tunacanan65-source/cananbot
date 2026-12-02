@@ -60,16 +60,10 @@ STORY_SLOTS = [
     {"id": "night_story", "hour": 23, "minute": 0, "end_hour": 23, "mode": "night", "label": "Gece İyi Geceler Hikayesi (Story)"}
 ]
 
-# Twitter + TikTok GitHub Actions Bulut Tetikleme Saatleri (TSİ - Dakikası Dakikasına, Cron Gecikmesi Yok!)
+# Twitter GitHub Actions Bulut Tetikleme Saatleri (TSİ - Günde 2 doğal temiz paylaşım, TikTok Ev PC'sinde)
 CLOUD_SOCIAL_TRIGGERS = [
-    {"id": "tw_1030", "hour": 10, "minute": 31, "label": "Twitter 1. Fotoğraf (10:30)"},
-    {"id": "tw_1230", "hour": 12, "minute": 31, "label": "Twitter 1. Reels (12:30)"},
-    {"id": "tt_1300", "hour": 13, "minute": 6,  "label": "TikTok Öğlen Reels (13:00 IG sonrası)"},
-    {"id": "tw_1500", "hour": 15, "minute": 1,  "label": "Twitter 2. Reels (15:00)"},
-    {"id": "tw_1700", "hour": 17, "minute": 1,  "label": "Twitter 2. Fotoğraf (17:00)"},
-    {"id": "tt_2030", "hour": 20, "minute": 36, "label": "TikTok Akşam Reels (20:30 IG sonrası)"},
-    {"id": "tw_2100", "hour": 21, "minute": 1,  "label": "Twitter 3. Reels (21:00)"},
-    {"id": "tw_2300", "hour": 23, "minute": 1,  "label": "Twitter 3. Fotoğraf (23:00)"},
+    {"id": "tw_1330", "hour": 13, "minute": 32, "label": "Twitter Günlük Fotoğraf (13:30)"},
+    {"id": "tw_2100", "hour": 21, "minute": 2,  "label": "Twitter Akşam Reels (21:00)"},
 ]
 
 
@@ -204,9 +198,6 @@ def run_scheduler():
                     ok = canan_autopilot.run_single_autopilot_post(force_type=slot["type"])
                     if ok:
                         last_posted_date_slot[slot_key] = True
-                        # Yeni Reels Instagram'a düştüyse TikTok senkronu için GitHub Actions'ı hemen dürt
-                        if slot["type"] == "video":
-                            trigger_github_social_cloud(f"Yeni IG Reels sonrası TikTok ({slot['id']})")
                     time.sleep(65)
 
             # 3. Günlük Otomatik Hikaye (Story) Paylaşımları (10:30 Sabah & 23:00 Gece)
