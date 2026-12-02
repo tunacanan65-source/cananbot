@@ -63,7 +63,8 @@
       "tw_photo_3_night"
     ],
     "2026-12-02": [
-      "tw_photo_1_morning"
+      "tw_photo_1_morning",
+      "tw_photo_1_noon"
     ]
   },
   "used_images": [
@@ -185,6 +186,7 @@
     "canan_meta_03_karakoy_bookstore_tea.jpg",
     "canan_sk_27_chaise_pull_stocking_white_lace_corset.jpg",
     "canan_p1_highangle_12_burgundy_lace_white_pleated_bed.jpg",
-    "canan_p1_highangle_black_garter_plaid_sofa.jpg"
+    "canan_p1_highangle_black_garter_plaid_sofa.jpg",
+    "canan_social_bookstore_vinyl_coffee.jpg"
   ]
 }
