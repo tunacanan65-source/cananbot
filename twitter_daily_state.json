@@ -66,6 +66,9 @@
       "tw_photo_1_morning",
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
+    ],
+    "2026-12-03": [
+      "tw_photo_1_noon"
     ]
   },
   "used_images": [
@@ -192,6 +195,7 @@
     "canan_social_bowling_night_fun.jpg",
     "canan_meta_01_bosphorus_trench_coffee.jpg",
     "canan_social_night_car_drive.jpg",
-    "canan_meta_04_galata_evening_coat.jpg"
+    "canan_meta_04_galata_evening_coat.jpg",
+    "canan_social_cheesecake_cafe_fork.jpg"
   ]
 }
