@@ -68,7 +68,8 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-03": [
-      "tw_photo_1_noon"
+      "tw_photo_1_noon",
+      "tw_reels_1_primetime"
     ]
   },
   "used_images": [
@@ -196,6 +197,10 @@
     "canan_meta_01_bosphorus_trench_coffee.jpg",
     "canan_social_night_car_drive.jpg",
     "canan_meta_04_galata_evening_coat.jpg",
-    "canan_social_cheesecake_cafe_fork.jpg"
+    "canan_social_cheesecake_cafe_fork.jpg",
+    "canan_social_cinema_popcorn.jpg",
+    "canan_social_home_tv_movie_night.jpg",
+    "canan_social_kitchen_cooking_pasta.jpg",
+    "canan_social_rainy_cafe_latte.jpg"
   ]
 }
