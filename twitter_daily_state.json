@@ -70,6 +70,9 @@
     "2026-12-03": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
+    ],
+    "2026-12-04": [
+      "tw_photo_1_noon"
     ]
   },
   "used_images": [
@@ -201,6 +204,7 @@
     "canan_social_cinema_popcorn.jpg",
     "canan_social_home_tv_movie_night.jpg",
     "canan_social_kitchen_cooking_pasta.jpg",
-    "canan_social_rainy_cafe_latte.jpg"
+    "canan_social_rainy_cafe_latte.jpg",
+    "canan_social_turkish_dinner_table.jpg"
   ]
 }
