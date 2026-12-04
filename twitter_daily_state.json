@@ -72,7 +72,8 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-04": [
-      "tw_photo_1_noon"
+      "tw_photo_1_noon",
+      "tw_reels_1_primetime"
     ]
   },
   "used_images": [
@@ -205,6 +206,10 @@
     "canan_social_home_tv_movie_night.jpg",
     "canan_social_kitchen_cooking_pasta.jpg",
     "canan_social_rainy_cafe_latte.jpg",
-    "canan_social_turkish_dinner_table.jpg"
+    "canan_social_turkish_dinner_table.jpg",
+    "canan_social_bookstore_vinyl_coffee.jpg",
+    "canan_karakoy_mural.jpg",
+    "canan_gold_sequin_gala.jpg",
+    "canan_bebek_autumn_walk.jpg"
   ]
 }
