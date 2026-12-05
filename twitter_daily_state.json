@@ -74,6 +74,9 @@
     "2026-12-04": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
+    ],
+    "2026-12-05": [
+      "tw_photo_1_noon"
     ]
   },
   "used_images": [
@@ -210,6 +213,7 @@
     "canan_social_bookstore_vinyl_coffee.jpg",
     "canan_karakoy_mural.jpg",
     "canan_gold_sequin_gala.jpg",
-    "canan_bebek_autumn_walk.jpg"
+    "canan_bebek_autumn_walk.jpg",
+    "canan_meta_06_bebek_brunch_croissant.jpg"
   ]
 }
