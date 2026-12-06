@@ -78,6 +78,9 @@
     "2026-12-05": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
+    ],
+    "2026-12-06": [
+      "tw_photo_1_noon"
     ]
   },
   "used_images": [
@@ -219,6 +222,7 @@
     "canan_meta_28_cat_cafe_istanbul.jpg",
     "canan_winter_window.jpg",
     "canan_red_dress_restaurant.jpg",
-    "canan_charcoal_cycling_park.jpg"
+    "canan_charcoal_cycling_park.jpg",
+    "canan_meta_37_galata_winter_coffee.jpg"
   ]
 }
