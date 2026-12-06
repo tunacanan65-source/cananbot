@@ -4,6 +4,10 @@ import time
 import requests
 import config
 import canan_community
+import ai_metadata
+
+OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "output")
+os.makedirs(OUTPUT_DIR, exist_ok=True)
 
 if sys.stdout.encoding != 'utf-8':
     try:
@@ -32,19 +36,28 @@ def post_to_telegram(image_path: str, caption: str) -> dict:
 
 
 def post_to_facebook(image_path: str, caption: str) -> dict:
-    """Canan Tuna Facebook Sayfasına (Canan tunau) fotoğraf ve kısa etkileşim metni yayınlar."""
+    """Canan Tuna Facebook Sayfasına (Canan tunau) AI XMP etiketli fotoğraf yayınlar."""
     if not config.FACEBOOK_ACCESS_TOKEN or not config.FACEBOOK_PAGE_ID:
         return {"status": "error", "message": "Facebook yapılandırması eksik"}
 
+    tagged_path = ai_metadata.prepare_ai_tagged_copy(image_path, OUTPUT_DIR)
     url = f"https://graph.facebook.com/v21.0/{config.FACEBOOK_PAGE_ID}/photos"
     try:
-        with open(image_path, "rb") as f:
+        with open(tagged_path, "rb") as f:
             files = {"source": f}
             data = {"caption": caption, "access_token": config.FACEBOOK_ACCESS_TOKEN}
             resp = requests.post(url, files=files, data=data, timeout=45)
             res_json = resp.json()
             if "id" in res_json:
                 post_id = res_json.get("post_id", res_json["id"])
+                try:
+                    requests.post(
+                        f"https://graph.facebook.com/v21.0/{post_id}",
+                        data={"is_ai_generated": "true", "access_token": config.FACEBOOK_ACCESS_TOKEN},
+                        timeout=10
+                    )
+                except Exception:
+                    pass
                 time.sleep(2)
                 canan_community.post_first_comment_facebook(post_id, is_video=False)
                 return {"status": "success", "post_id": post_id}
@@ -54,19 +67,22 @@ def post_to_facebook(image_path: str, caption: str) -> dict:
 
 
 def post_to_instagram_photo(image_path: str, caption: str) -> dict:
-    """Canan Tuna Instagram hesabına (@canantuna_official) doğrudan fotoğraf yayınlar."""
+    """Canan Tuna Instagram hesabına (@canantuna_official) doğrudan AI etiketli fotoğraf yayınlar."""
     ig_id = getattr(config, "INSTAGRAM_ACCOUNT_ID", "17841458805624158")
     token = getattr(config, "FACEBOOK_ACCESS_TOKEN", "")
+    tagged_path = ai_metadata.prepare_ai_tagged_copy(image_path, OUTPUT_DIR)
+    tagged_name = os.path.basename(tagged_path)
     img_name = os.path.basename(image_path)
     base_url = getattr(config, "BASE_URL", "https://cananbot.onrender.com").rstrip("/")
 
     candidate_urls = [
+        f"{base_url}/media/{tagged_name}",
         f"{base_url}/images/{img_name}",
         f"{base_url}/media/{img_name}"
     ]
 
     try:
-        with open(image_path, "rb") as f:
+        with open(tagged_path, "rb") as f:
             r_up = requests.post("https://catbox.moe/user/api.php", data={"reqtype": "fileupload"}, files={"fileToUpload": f}, timeout=25)
             if r_up.status_code == 200 and r_up.text.strip().startswith("http"):
                 candidate_urls.append(r_up.text.strip())
@@ -78,10 +94,17 @@ def post_to_instagram_photo(image_path: str, caption: str) -> dict:
         try:
             r_c = requests.post(
                 f"https://graph.facebook.com/v21.0/{ig_id}/media",
-                data={"image_url": img_url, "caption": caption, "access_token": token},
+                data={"image_url": img_url, "caption": caption, "is_ai_generated": "true", "access_token": token},
                 timeout=25
             ).json()
             container_id = r_c.get("id")
+            if not container_id:
+                r_c = requests.post(
+                    f"https://graph.facebook.com/v21.0/{ig_id}/media",
+                    data={"image_url": img_url, "caption": caption, "access_token": token},
+                    timeout=25
+                ).json()
+                container_id = r_c.get("id")
             if not container_id:
                 last_error = r_c
                 continue
@@ -105,15 +128,17 @@ def post_to_instagram_photo(image_path: str, caption: str) -> dict:
 
 
 def post_to_instagram_story(story_image_path: str) -> dict:
-    """Canan Tuna Instagram hesabına (@canantuna_official) doğrudan 24 saatlik HİKAYE (Story) yayınlar."""
+    """Canan Tuna Instagram hesabına (@canantuna_official) doğrudan 24 saatlik AI etiketli HİKAYE (Story) yayınlar."""
     ig_id = getattr(config, "INSTAGRAM_ACCOUNT_ID", "17841458805624158")
     token = getattr(config, "FACEBOOK_ACCESS_TOKEN", "")
+    tagged_path = ai_metadata.prepare_ai_tagged_copy(story_image_path, OUTPUT_DIR)
+    tagged_name = os.path.basename(tagged_path)
     img_name = os.path.basename(story_image_path)
     base_url = getattr(config, "BASE_URL", "https://cananbot.onrender.com").rstrip("/")
 
-    candidate_urls = [f"{base_url}/media/{img_name}"]
+    candidate_urls = [f"{base_url}/media/{tagged_name}", f"{base_url}/media/{img_name}"]
     try:
-        with open(story_image_path, "rb") as f:
+        with open(tagged_path, "rb") as f:
             r_up = requests.post("https://catbox.moe/user/api.php", data={"reqtype": "fileupload"}, files={"fileToUpload": f}, timeout=25)
             if r_up.status_code == 200 and r_up.text.strip().startswith("http"):
                 candidate_urls.append(r_up.text.strip())
@@ -128,11 +153,23 @@ def post_to_instagram_story(story_image_path: str) -> dict:
                 data={
                     "media_type": "STORIES",
                     "image_url": img_url,
+                    "is_ai_generated": "true",
                     "access_token": token
                 },
                 timeout=25
             ).json()
             container_id = r_c.get("id")
+            if not container_id:
+                r_c = requests.post(
+                    f"https://graph.facebook.com/v21.0/{ig_id}/media",
+                    data={
+                        "media_type": "STORIES",
+                        "image_url": img_url,
+                        "access_token": token
+                    },
+                    timeout=25
+                ).json()
+                container_id = r_c.get("id")
             if not container_id:
                 last_error = r_c
                 continue
@@ -151,11 +188,12 @@ def post_to_instagram_story(story_image_path: str) -> dict:
 
 
 def post_to_facebook_story(story_image_path: str) -> dict:
-    """Canan Tuna Facebook Sayfasına doğrudan 24 saatlik Fotoğraf Hikayesi (Story) yayınlar."""
+    """Canan Tuna Facebook Sayfasına doğrudan 24 saatlik AI XMP etiketli Fotoğraf Hikayesi (Story) yayınlar."""
     page_id = getattr(config, "FACEBOOK_PAGE_ID", "1355526950985735")
     token = getattr(config, "FACEBOOK_ACCESS_TOKEN", "")
+    tagged_path = ai_metadata.prepare_ai_tagged_copy(story_image_path, OUTPUT_DIR)
     try:
-        with open(story_image_path, "rb") as f:
+        with open(tagged_path, "rb") as f:
             r_photo = requests.post(
                 f"https://graph.facebook.com/v21.0/{page_id}/photos",
                 files={"source": f},

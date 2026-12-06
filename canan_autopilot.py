@@ -468,12 +468,26 @@ def post_to_instagram_reels(video_path: str, caption: str) -> dict:
                     "video_url": video_url,
                     "caption": caption,
                     "share_to_feed": "true",
+                    "is_ai_generated": "true",
                     "access_token": token
                 },
                 timeout=30
             ).json()
 
             container_id = r_c.get("id")
+            if not container_id:
+                r_c = requests.post(
+                    f"https://graph.facebook.com/v21.0/{ig_id}/media",
+                    data={
+                        "media_type": "REELS",
+                        "video_url": video_url,
+                        "caption": caption,
+                        "share_to_feed": "true",
+                        "access_token": token
+                    },
+                    timeout=30
+                ).json()
+                container_id = r_c.get("id")
             if not container_id:
                 print(f"❌ Instagram Reels Container Hatası ({video_url}): {r_c}")
                 last_error = r_c
@@ -558,10 +572,26 @@ def post_to_facebook_reels(video_path: str, caption: str) -> dict:
                 "video_state": "PUBLISHED",
                 "description": caption,
                 "share_to_feed": "true",
+                "is_ai_generated": "true",
                 "access_token": token
             },
             timeout=30
         ).json()
+
+        if not (r_finish.get("success") or "id" in r_finish or "video_id" in r_finish or "post_id" in r_finish):
+            print(f"⚠️ Facebook Reels is_ai_generated fallback ({r_finish}), etiketsiz finish deneniyor...")
+            r_finish = requests.post(
+                f"https://graph.facebook.com/v21.0/{page_id}/video_reels",
+                data={
+                    "upload_phase": "finish",
+                    "video_id": video_id,
+                    "video_state": "PUBLISHED",
+                    "description": caption,
+                    "share_to_feed": "true",
+                    "access_token": token
+                },
+                timeout=30
+            ).json()
 
         if r_finish.get("success") or "id" in r_finish or "video_id" in r_finish or "post_id" in r_finish:
             print(f"🎉 Facebook REELS Başarıyla Yayınlandı! Video ID: {video_id}")

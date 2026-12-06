@@ -439,6 +439,11 @@ def create_story_image(image_path: str, story_text: str, output_jpg: str = None)
         ovl = Image.open(ovl_path).convert("RGBA")
         combined = Image.alpha_composite(img, ovl).convert("RGB")
         combined.save(output_jpg, "JPEG", quality=88, optimize=True)
+        try:
+            import ai_metadata
+            ai_metadata.inject_ai_xmp_jpeg(output_jpg, output_jpg)
+        except Exception:
+            pass
     finally:
         if os.path.exists(ovl_path):
             try:
@@ -738,6 +743,7 @@ def create_reels_video(
             "-c:a", "aac",
             "-b:a", "192k",
             "-t", str(total_dur),
+            "-metadata", "comment=AI-generated media (http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia)",
             "-movflags", "+faststart",
             output_mp4
         ]
