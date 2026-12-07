@@ -84,7 +84,8 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-07": [
-      "tw_photo_1_noon"
+      "tw_photo_1_noon",
+      "tw_reels_1_primetime"
     ]
   },
   "used_images": [
@@ -232,6 +233,10 @@
     "canan_meta_64_mirror_burgundy_evening_look.jpg",
     "canan_meta_54_theater_foyer_evening.jpg",
     "canan_meta_45_kadikoy_bookshop_novel.jpg",
-    "canan_meta_55_florist_winter_bouquet.jpg"
+    "canan_meta_55_florist_winter_bouquet.jpg",
+    "canan_meta_61_livingroom_ruby_knit_evening.jpg",
+    "canan_meta_39_home_salep_book.jpg",
+    "canan_meta_48_belgrad_forest_walk.jpg",
+    "canan_meta_62_livingroom_cream_blazer_evening.jpg"
   ]
 }
