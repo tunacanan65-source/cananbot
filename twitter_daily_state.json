@@ -82,6 +82,9 @@
     "2026-12-06": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
+    ],
+    "2026-12-07": [
+      "tw_photo_1_noon"
     ]
   },
   "used_images": [
@@ -228,6 +231,7 @@
     "canan_meta_69_mirror_black_knit_burgundy.jpg",
     "canan_meta_64_mirror_burgundy_evening_look.jpg",
     "canan_meta_54_theater_foyer_evening.jpg",
-    "canan_meta_45_kadikoy_bookshop_novel.jpg"
+    "canan_meta_45_kadikoy_bookshop_novel.jpg",
+    "canan_meta_55_florist_winter_bouquet.jpg"
   ]
 }
