@@ -1,12 +1,5 @@
 {
   "posted_slots": {
-    "2026-11-24": [
-      "tw_photo_1_morning",
-      "tw_reels_1_noon",
-      "tw_reels_2_afternoon",
-      "tw_photo_2_evening",
-      "tw_reels_3_primetime"
-    ],
     "2026-11-25": [
       "tw_photo_1_morning",
       "tw_reels_1_noon",
@@ -86,6 +79,9 @@
     "2026-12-07": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
+    ],
+    "2026-12-08": [
+      "tw_photo_1_noon"
     ]
   },
   "used_images": [
@@ -237,6 +233,7 @@
     "canan_meta_61_livingroom_ruby_knit_evening.jpg",
     "canan_meta_39_home_salep_book.jpg",
     "canan_meta_48_belgrad_forest_walk.jpg",
-    "canan_meta_62_livingroom_cream_blazer_evening.jpg"
+    "canan_meta_62_livingroom_cream_blazer_evening.jpg",
+    "canan_meta_43_karakoy_street_coffee.jpg"
   ]
 }
