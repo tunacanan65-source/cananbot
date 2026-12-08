@@ -81,7 +81,8 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-08": [
-      "tw_photo_1_noon"
+      "tw_photo_1_noon",
+      "tw_reels_1_primetime"
     ]
   },
   "used_images": [
@@ -234,6 +235,10 @@
     "canan_meta_39_home_salep_book.jpg",
     "canan_meta_48_belgrad_forest_walk.jpg",
     "canan_meta_62_livingroom_cream_blazer_evening.jpg",
-    "canan_meta_43_karakoy_street_coffee.jpg"
+    "canan_meta_43_karakoy_street_coffee.jpg",
+    "canan_meta_58_lounge_burgundy_blazer.jpg",
+    "canan_meta_59_livingroom_cream_evening_style.jpg",
+    "canan_meta_51_ceramic_pottery_studio.jpg",
+    "canan_meta_41_pilates_studio_morning.jpg"
   ]
 }
