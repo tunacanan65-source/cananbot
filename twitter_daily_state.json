@@ -73,7 +73,8 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-10": [
-      "tw_photo_1_noon"
+      "tw_photo_1_noon",
+      "tw_reels_1_primetime"
     ]
   },
   "used_images": [
@@ -236,6 +237,10 @@
     "canan_meta_57_evening_black_knit_sofa.jpg",
     "canan_meta_38_livingroom_burgundy_sweater.jpg",
     "canan_meta_56_rainy_window_herbal_tea.jpg",
-    "canan_meta_40_sapanca_chalet_cocoa.jpg"
+    "canan_meta_40_sapanca_chalet_cocoa.jpg",
+    "canan_meta_71_livingroom_chocolate_evening_dress.jpg",
+    "canan_meta_42_bosphorus_night_dinner.jpg",
+    "canan_meta_53_work_cafe_laptop.jpg",
+    "canan_meta_67_bistro_cream_black_jacket.jpg"
   ]
 }
