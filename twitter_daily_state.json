@@ -1,13 +1,5 @@
 {
   "posted_slots": {
-    "2026-11-28": [
-      "tw_photo_1_morning",
-      "tw_reels_1_noon",
-      "tw_reels_2_afternoon",
-      "tw_photo_2_evening",
-      "tw_reels_3_primetime",
-      "tw_photo_3_night"
-    ],
     "2026-11-29": [
       "tw_photo_1_morning",
       "tw_reels_1_noon",
@@ -70,6 +62,9 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-11": [
+      "tw_photo_1_noon"
+    ],
+    "2026-12-12": [
       "tw_photo_1_noon"
     ]
   },
@@ -238,6 +233,7 @@
     "canan_meta_42_bosphorus_night_dinner.jpg",
     "canan_meta_53_work_cafe_laptop.jpg",
     "canan_meta_67_bistro_cream_black_jacket.jpg",
-    "canan_meta_40_sapanca_chalet_cocoa.jpg"
+    "canan_meta_40_sapanca_chalet_cocoa.jpg",
+    "canan_meta_68_livingroom_plum_wrap_dress.jpg"
   ]
 }
