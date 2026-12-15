@@ -52,11 +52,11 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-15": [
-      "tw_photo_1_noon"
+      "tw_photo_1_noon",
+      "tw_reels_1_primetime"
     ]
   },
   "used_images": [
-    "canan_p1_highangle_red_lace_velvet_skirt_bed.jpg",
     "canan_p3_curve_12_red_leather_micro_skirt_barelegs_bed.jpg",
     "canan_sk_10_white_floral_mesh_side_slit_window.jpg",
     "canan_sk_29_bed_edge_lean_forward_white_lace_plaid.jpg",
@@ -232,6 +232,10 @@
     "canan_kitchen_morning.jpg",
     "canan_autumn_nisantasi.jpg",
     "canan_car_bosphorus_bridge.jpg",
-    "canan_meta_37_galata_winter_coffee.jpg"
+    "canan_meta_37_galata_winter_coffee.jpg",
+    "canan_meta_05_office_window_laptop.jpg",
+    "canan_galata_night.jpg",
+    "canan_lilac_fitness_park.jpg",
+    "canan_tuna_selfie_1792665280198.jpg"
   ]
 }
