@@ -51,14 +51,11 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-19": [
-      "tw_photo_1_noon"
+      "tw_photo_1_noon",
+      "tw_reels_1_primetime"
     ]
   },
   "used_images": [
-    "canan_feet_crimson_pillow_pose.jpg",
-    "canan_sk_20_burgundy_fishnet_tulle_skirt_bed.jpg",
-    "canan_bold_emerald_silk_bed.jpg",
-    "canan_p1_highangle_white_lace_red_leather_bed.jpg",
     "canan_p2_hippose_blue_leggings_home_mirror.jpg",
     "canan_sk_04_cream_lace_emerald_satin_rug.jpg",
     "canan_bold_champagne_backless.jpg",
@@ -234,6 +231,10 @@
     "canan_emerald_blazer_office.jpg",
     "canan_tuna_winter_street_1792666325312.jpg",
     "canan_tennis_bench.jpg",
-    "canan_meta_43_karakoy_street_coffee.jpg"
+    "canan_meta_43_karakoy_street_coffee.jpg",
+    "canan_social_bosphorus_ferry_tea.jpg",
+    "canan_cappadocia_terrace.jpg",
+    "canan_hotel_lobby.jpg",
+    "canan_candlelight_dinner.jpg"
   ]
 }
