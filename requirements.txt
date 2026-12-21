@@ -3,4 +3,3 @@ uvicorn>=0.28.0
 requests>=2.31.0
 pillow>=10.2.0
 imageio-ffmpeg>=0.4.9
-google-genai>=1.0.0

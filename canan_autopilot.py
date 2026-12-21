@@ -1,9 +1,11 @@
 import os
 import sys
+import gc
 import json
 import time
 import random
 import difflib
+import threading
 from datetime import datetime
 import requests
 import config
@@ -26,6 +28,12 @@ BASE_DIR = os.path.dirname(__file__)
 HISTORY_FILE = os.path.join(BASE_DIR, "posted_history.json")
 OUTPUT_DIR = os.path.join(BASE_DIR, "output")
 os.makedirs(OUTPUT_DIR, exist_ok=True)
+_AUTOPILOT_LOCK = threading.Lock()
+
+
+def is_busy() -> bool:
+    """Halihazırda aktif bir paylaşım/render işlemi yürüyorsa True döner."""
+    return _AUTOPILOT_LOCK.locked()
 
 
 def send_telegram_alert(text: str):
@@ -772,6 +780,18 @@ def run_daily_story_post(slot_mode: str = "morning") -> bool:
 
 def run_single_autopilot_post(force_type: str = None):
     """Günün saatine ve senaryosuna göre Canan Tuna adına 3 platforma otonom paylaşım yapar."""
+    if not _AUTOPILOT_LOCK.acquire(blocking=False):
+        print("⏳ Başka bir paylaşım zaten işleniyor, mükerrer FFmpeg engellendi.")
+        return False
+    try:
+        return _run_single_autopilot_post_locked(force_type=force_type)
+    finally:
+        _AUTOPILOT_LOCK.release()
+        gc.collect()
+
+
+def _run_single_autopilot_post_locked(force_type: str = None):
+    """Kilit altında çalışan tekil paylaşım gövdesi (aynı anda iki FFmpeg/OOM imkansız)."""
     check_meta_token_health()
 
     scenario = pick_next_scenario(force_type=force_type)

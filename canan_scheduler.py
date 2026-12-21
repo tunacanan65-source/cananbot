@@ -139,12 +139,15 @@ def start_self_keepalive():
     def _ping_loop():
         base_url = getattr(config, "BASE_URL", "https://cananbot.onrender.com").rstrip("/")
         ping_url = f"{base_url}/health"
+        headers = {"User-Agent": "Mozilla/5.0 (compatible; CananKeepAlive/1.0)"}
         while True:
             time.sleep(280)  # 4 dk 40 sn
             try:
-                requests.get(ping_url, timeout=15)
-            except Exception:
-                pass
+                r = requests.get(ping_url, headers=headers, timeout=15)
+                if r.status_code != 200:
+                    print(f"⚠️ [KeepAlive] /health HTTP {r.status_code}")
+            except Exception as e:
+                print(f"⚠️ [KeepAlive] Bağlantı uyarısı: {e}")
 
     t = threading.Thread(target=_ping_loop, daemon=True)
     t.start()

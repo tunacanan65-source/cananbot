@@ -5,7 +5,7 @@ import time
 from contextlib import asynccontextmanager
 import requests
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, BackgroundTasks
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 import config
@@ -98,30 +98,30 @@ def token_status():
 
 
 @app.get("/api/trigger-post")
-def trigger_post():
-    """Bulut üzerinden tek tıkla paylaşımı tetikleme API'si"""
-    ok = canan_autopilot.run_single_autopilot_post()
-    return JSONResponse({"ok": ok})
+def trigger_post(background_tasks: BackgroundTasks):
+    """Bulut üzerinden tek tıkla paylaşımı arka planda tetikleme API'si"""
+    if canan_autopilot.is_busy():
+        return JSONResponse({"ok": False, "busy": True, "message": "Başka bir paylaşım zaten işleniyor."})
+    background_tasks.add_task(canan_autopilot.run_single_autopilot_post)
+    return JSONResponse({"ok": True, "started": True, "type": "auto"})
 
 
 @app.get("/api/trigger-reels")
-def trigger_reels():
-    """Bulut üzerinden tek tıkla Reels paylaşımı tetikleme API'si"""
-    try:
-        ok = canan_autopilot.run_single_autopilot_post(force_type="video")
-        return JSONResponse({"ok": ok, "type": "reels"})
-    except Exception as e:
-        import traceback
-        err = traceback.format_exc()
-        print(f"❌ [Trigger Reels Error]: {err}")
-        return JSONResponse({"ok": False, "error": str(e), "traceback": err}, status_code=500)
+def trigger_reels(background_tasks: BackgroundTasks):
+    """Bulut üzerinden tek tıkla Reels paylaşımını arka planda tetikleme API'si (502 zaman aşımını önler)"""
+    if canan_autopilot.is_busy():
+        return JSONResponse({"ok": False, "busy": True, "type": "reels", "message": "Başka bir paylaşım zaten işleniyor."})
+    background_tasks.add_task(canan_autopilot.run_single_autopilot_post, "video")
+    return JSONResponse({"ok": True, "started": True, "type": "reels"})
 
 
 @app.get("/api/trigger-photo")
-def trigger_photo():
-    """Bulut üzerinden tek tıkla Fotoğraf paylaşımı tetikleme API'si"""
-    ok = canan_autopilot.run_single_autopilot_post(force_type="photo")
-    return JSONResponse({"ok": ok, "type": "photo"})
+def trigger_photo(background_tasks: BackgroundTasks):
+    """Bulut üzerinden tek tıkla Fotoğraf paylaşımını arka planda tetikleme API'si"""
+    if canan_autopilot.is_busy():
+        return JSONResponse({"ok": False, "busy": True, "type": "photo", "message": "Başka bir paylaşım zaten işleniyor."})
+    background_tasks.add_task(canan_autopilot.run_single_autopilot_post, "photo")
+    return JSONResponse({"ok": True, "started": True, "type": "photo"})
 
 
 @app.get("/api/trigger-story")

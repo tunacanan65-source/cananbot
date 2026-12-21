@@ -16,6 +16,7 @@ import sys
 import json
 import re
 from datetime import datetime, timezone, timedelta
+import requests
 import config
 
 if sys.stdout.encoding != "utf-8":
@@ -36,25 +37,9 @@ BAD_COMMENT_WORDS = (
     "sik", "yarrak", "göt", "kaşar", "escort", "eskort", "fake", "yapay", "bot", "dolandırıcı"
 )
 
-_CLIENT = None
-_CLIENT_KEY = None
 
-
-def _get_genai_client():
-    global _CLIENT, _CLIENT_KEY
-    api_key = (getattr(config, "GEMINI_API_KEY", "") or os.environ.get("GEMINI_API_KEY", "")).strip()
-    if not api_key:
-        return None
-    if _CLIENT is not None and _CLIENT_KEY == api_key:
-        return _CLIENT
-    try:
-        from google import genai
-        _CLIENT = genai.Client(api_key=api_key)
-        _CLIENT_KEY = api_key
-        return _CLIENT
-    except Exception as e:
-        print(f"⚠️ [Canan Writer] google.genai başlatılamadı: {e}")
-        return None
+def _get_api_key() -> str:
+    return (getattr(config, "GEMINI_API_KEY", "") or os.environ.get("GEMINI_API_KEY", "")).strip()
 
 
 def _time_context_tr() -> str:
@@ -93,20 +78,29 @@ def _extract_json_block(text: str) -> dict:
 
 
 def _generate_with_models(prompt: str, max_tokens: int = 380) -> str:
-    client = _get_genai_client()
-    if client is None:
+    api_key = _get_api_key()
+    if not api_key:
         return ""
+    payload = {
+        "contents": [{"parts": [{"text": prompt}]}],
+        "generationConfig": {
+            "temperature": 0.92,
+            "maxOutputTokens": max_tokens,
+        },
+    }
     for model_name in ("gemini-2.5-flash", "gemini-2.0-flash"):
         try:
-            resp = client.models.generate_content(
-                model=model_name,
-                contents=prompt,
-                config={
-                    "temperature": 0.92,
-                    "max_output_tokens": max_tokens,
-                }
-            )
-            txt = (getattr(resp, "text", "") or "").strip()
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{model_name}:generateContent?key={api_key}"
+            r = requests.post(url, json=payload, timeout=20)
+            if r.status_code != 200:
+                print(f"⚠️ [Canan Writer] {model_name} HTTP {r.status_code}: {r.text[:160]}")
+                continue
+            data = r.json()
+            cands = data.get("candidates") or []
+            if not cands:
+                continue
+            parts = ((cands[0].get("content") or {}).get("parts")) or []
+            txt = "".join(str(p.get("text", "")) for p in parts).strip()
             if txt:
                 return txt
         except Exception as e:
@@ -119,7 +113,7 @@ def generate_post_copy(scenario: dict, is_video: bool = True) -> dict:
     Paylaşım anında %100 doğal, insan gibi benzersiz açıklama + ekran üstü yazıları + ilk yorum üretir.
     GEMINI_API_KEY yoksa veya hata olursa {} döner (çağıran yer zengin yerel yedeği kullanır).
     """
-    if not _get_genai_client():
+    if not _get_api_key():
         return {}
 
     img_name = os.path.basename(scenario.get("image_path", ""))
@@ -181,7 +175,7 @@ def generate_comment_reply(comment_text: str, author_name: str = "") -> str:
     low = txt.lower()
     if any(bw in low for bw in BAD_COMMENT_WORDS):
         return None
-    if not _get_genai_client():
+    if not _get_api_key():
         return None
 
     name_hint = f"Takipçi adı: {author_name}" if author_name else "Takipçi adı bilinmiyor"

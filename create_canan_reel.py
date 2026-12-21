@@ -1,5 +1,6 @@
 import os
 import sys
+import gc
 import re
 import json
 import textwrap
@@ -475,34 +476,39 @@ def create_overlay_png(
     y_pos: int = 1380,
     scene_index: int = None,
     num_scenes: int = None,
-    follower_comment: tuple = None
+    follower_comment: tuple = None,
+    width: int = 1080,
+    height: int = 1920
 ):
     """
-    1080x1920 şeffaf katman üzerine:
-    1) Sağ üst köşeye şık '1/4', '2/4', '3/4', '4/4' kare sayacı,
+    Dikey şeffaf katman üzerine (1080x1920 veya düşük-RAM 720x1280):
+    1) Sağ üst köşeye şık '1 / 3', '2 / 3', '3 / 3' kare sayacı,
     2) Alt-orta güvenli bölgeye ekrandan taşmayan etkileşim kapsülü çizer.
-    (Sol-üst yorum kutusu kullanıcı isteğiyle kaldırılmıştır, ekran temizdir.)
     """
-    canvas = Image.new("RGBA", (1080, 1920), (0, 0, 0, 0))
+    sx = width / 1080.0
+    sy = height / 1920.0
+    canvas = Image.new("RGBA", (width, height), (0, 0, 0, 0))
     draw = ImageDraw.Draw(canvas)
-    font_main = _load_font(size=36)
-    font_counter = _load_font(size=28)
+    font_main = _load_font(size=max(20, int(round(36 * sx))))
+    font_counter = _load_font(size=max(16, int(round(28 * sx))))
 
-    # 1. SAĞ ÜST KARE SAYACI (1/4, 2/4, 3/4, 4/4)
+    # 1. SAĞ ÜST KARE SAYACI (1/3, 2/3, 3/3)
     if scene_index is not None and num_scenes and num_scenes > 1:
         counter_str = f"{scene_index + 1} / {num_scenes}"
         cb = draw.textbbox((0, 0), counter_str, font=font_counter)
         cw, ch = cb[2] - cb[0], cb[3] - cb[1]
-        c_x1, c_y1 = 1080 - cw - 85, 130
-        c_x2, c_y2 = c_x1 + cw + 44, c_y1 + ch + 26
+        c_x1 = width - cw - int(round(85 * sx))
+        c_y1 = int(round(130 * sy))
+        c_x2 = c_x1 + cw + int(round(44 * sx))
+        c_y2 = c_y1 + ch + int(round(26 * sy))
         draw.rounded_rectangle(
             [c_x1, c_y1, c_x2, c_y2],
-            radius=22,
+            radius=max(10, int(round(22 * sx))),
             fill=(15, 15, 22, 195),
             outline=(255, 255, 255, 130),
-            width=2
+            width=max(1, int(round(2 * sx)))
         )
-        draw.text((c_x1 + 22, c_y1 + 11), counter_str, font=font_counter, fill=(255, 255, 255, 255))
+        draw.text((c_x1 + int(round(22 * sx)), c_y1 + int(round(11 * sy))), counter_str, font=font_counter, fill=(255, 255, 255, 255))
 
     # 2. ALT-ORTA ETKİLEŞİM KAPSÜLÜ
     clean_text = "".join(ch for ch in text if ord(ch) < 0x1F000).strip()
@@ -517,37 +523,40 @@ def create_overlay_png(
     line_widths = [b[2] - b[0] for b in line_bboxes]
     line_heights = [b[3] - b[1] for b in line_bboxes]
 
-    max_w = max(line_widths) if line_widths else 300
-    total_h = sum(line_heights) + (len(lines) - 1) * 10
+    max_w = max(line_widths) if line_widths else int(round(300 * sx))
+    line_gap = max(6, int(round(10 * sy)))
+    total_h = sum(line_heights) + (len(lines) - 1) * line_gap
 
-    pad_x = 34
-    pad_y = 18
-    box_w = min(max_w + pad_x * 2, 900)
+    pad_x = int(round(34 * sx))
+    pad_y = int(round(18 * sy))
+    box_w = min(max_w + pad_x * 2, int(round(900 * sx)))
     box_h = total_h + pad_y * 2
 
-    box_x1 = (1080 - box_w) // 2
+    box_x1 = (width - box_w) // 2
     box_y1 = y_pos - (box_h // 2)
     box_x2 = box_x1 + box_w
     box_y2 = box_y1 + box_h
 
     draw.rounded_rectangle(
         [box_x1, box_y1, box_x2, box_y2],
-        radius=26,
+        radius=max(12, int(round(26 * sx))),
         fill=(15, 15, 22, 185),
         outline=(255, 255, 255, 95),
-        width=2
+        width=max(1, int(round(2 * sx)))
     )
 
     curr_y = box_y1 + pad_y
+    sh = max(1, int(round(2 * sx)))
     for i, ln in enumerate(lines):
         lw = line_widths[i]
         lh = line_heights[i]
-        tx = (1080 - lw) // 2
-        draw.text((tx + 2, curr_y + 2), ln, font=font_main, fill=(0, 0, 0, 210))
+        tx = (width - lw) // 2
+        draw.text((tx + sh, curr_y + sh), ln, font=font_main, fill=(0, 0, 0, 210))
         draw.text((tx, curr_y), ln, font=font_main, fill=(255, 255, 255, 255))
-        curr_y += lh + 10
+        curr_y += lh + line_gap
 
     canvas.save(out_png_path, "PNG")
+    canvas.close()
     return out_png_path
 
 
@@ -598,20 +607,23 @@ def create_story_image(
     return output_jpg
 
 
-def get_motion_filter(style_index: int, total_frames: int) -> str:
-    """8 Farklı Sinematik + Organik El Kamerası Salınımlı (Canlı Video Hissi Veren) Hareket (1080x1920 Full HD)."""
+def get_motion_filter(style_index: int, total_frames: int, width: int = 720, height: int = 1280, fps: int = 24) -> str:
+    """8 Farklı Sinematik + Organik El Kamerası Salınımlı Hareket (Düşük-RAM Render Free uyumlu HD 720x1280 @ 24fps)."""
     bright_eq = ",eq=brightness=0.025:contrast=1.03:saturation=1.05"
-    sway_x = "+6*sin(on/9)"
-    sway_y = "+5*cos(on/11)"
+    sx = max(2, int(round(6 * width / 1080.0)))
+    sy = max(2, int(round(5 * height / 1920.0)))
+    sway_x = f"+{sx}*sin(on/9)"
+    sway_y = f"+{sy}*cos(on/11)"
+    size = f"{width}x{height}"
     styles = [
-        f"zoompan=z='min(zoom+0.0020,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2-(ih/zoom/2){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0020,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/3-(ih/zoom/3){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0018,1.12)':x='(iw-iw/zoom)*(on/{total_frames}){sway_x}':y='ih/2-(ih/zoom/2){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0018,1.12)':x='iw/2-(iw/zoom/2){sway_x}':y='(ih-ih/zoom)*(on/{total_frames}){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='max(1.14-0.0020*on,1.0)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2.3-(ih/zoom/2.3){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0018,1.12)':x='(iw-iw/zoom)*(1-on/{total_frames}){sway_x}':y='ih/2.1-(ih/zoom/2.1){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0019,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='(ih-ih/zoom)*(1-on/{total_frames}){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}",
-        f"zoompan=z='min(zoom+0.0019,1.12)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2.5-(ih/zoom/2.5){sway_y}':d={total_frames}:s=1080x1920:fps=30{bright_eq}"
+        f"zoompan=z='min(zoom+0.0024,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2-(ih/zoom/2){sway_y}':d={total_frames}:s={size}:fps={fps}{bright_eq}",
+        f"zoompan=z='min(zoom+0.0024,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/3-(ih/zoom/3){sway_y}':d={total_frames}:s={size}:fps={fps}{bright_eq}",
+        f"zoompan=z='min(zoom+0.0022,1.12)':x='(iw-iw/zoom)*(on/{total_frames}){sway_x}':y='ih/2-(ih/zoom/2){sway_y}':d={total_frames}:s={size}:fps={fps}{bright_eq}",
+        f"zoompan=z='min(zoom+0.0022,1.12)':x='iw/2-(iw/zoom/2){sway_x}':y='(ih-ih/zoom)*(on/{total_frames}){sway_y}':d={total_frames}:s={size}:fps={fps}{bright_eq}",
+        f"zoompan=z='max(1.14-0.0024*on,1.0)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2.3-(ih/zoom/2.3){sway_y}':d={total_frames}:s={size}:fps={fps}{bright_eq}",
+        f"zoompan=z='min(zoom+0.0022,1.12)':x='(iw-iw/zoom)*(1-on/{total_frames}){sway_x}':y='ih/2.1-(ih/zoom/2.1){sway_y}':d={total_frames}:s={size}:fps={fps}{bright_eq}",
+        f"zoompan=z='min(zoom+0.0023,1.14)':x='iw/2-(iw/zoom/2){sway_x}':y='(ih-ih/zoom)*(1-on/{total_frames}){sway_y}':d={total_frames}:s={size}:fps={fps}{bright_eq}",
+        f"zoompan=z='min(zoom+0.0023,1.12)':x='iw/2-(iw/zoom/2){sway_x}':y='ih/2.5-(ih/zoom/2.5){sway_y}':d={total_frames}:s={size}:fps={fps}{bright_eq}"
     ]
     return styles[style_index % len(styles)]
 
@@ -805,7 +817,8 @@ def create_reels_video(
 
     num_scenes = len(scene_images)
     scene_duration = round(duration / num_scenes, 2)
-    frames_per_scene = int(scene_duration * 30)
+    out_w, out_h, out_fps = 720, 1280, 24
+    frames_per_scene = int(round(scene_duration * out_fps))
 
     available_motions = list(range(8))
     random.shuffle(available_motions)
@@ -815,7 +828,7 @@ def create_reels_video(
     follower_comm = get_follower_comment_for_image(image_path)
 
     print(
-        f"🎬 [{num_scenes} Sahneli {duration:.1f}sn Dinamik Reels] Üretiliyor: {[os.path.basename(p) for p in scene_images]} "
+        f"🎬 [{num_scenes} Sahneli {duration:.1f}sn Düşük-RAM HD Reels ({out_w}x{out_h}@{out_fps}fps)] Üretiliyor: {[os.path.basename(p) for p in scene_images]} "
         f"| Müzik: {os.path.basename(music_file)}"
     )
 
@@ -826,7 +839,7 @@ def create_reels_video(
     try:
         for idx, img_p in enumerate(scene_images):
             m_style = available_motions[idx % len(available_motions)]
-            zoom_filter = get_motion_filter(m_style, frames_per_scene)
+            zoom_filter = get_motion_filter(m_style, frames_per_scene, width=out_w, height=out_h, fps=out_fps)
 
             if custom_scene_hooks and idx < len(custom_scene_hooks) and custom_scene_hooks[idx]:
                 scene_hook = custom_scene_hooks[idx]
@@ -842,29 +855,35 @@ def create_reels_video(
             create_overlay_png(
                 scene_hook,
                 overlay_png,
-                y_pos=1380,
+                y_pos=int(round(1380 * out_h / 1920.0)),
                 scene_index=idx,
                 num_scenes=num_scenes,
-                follower_comment=(follower_comm if idx == 0 else None)
+                follower_comment=(follower_comm if idx == 0 else None),
+                width=out_w,
+                height=out_h
             )
             temp_files.append(overlay_png)
 
             filter_complex = (
-                f"[0:v]scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920:(iw-1080)/2:(ih-1920)*0.22,"
+                f"[0:v]scale={out_w}:{out_h}:force_original_aspect_ratio=increase:flags=bilinear,crop={out_w}:{out_h}:(iw-{out_w})/2:(ih-{out_h})*0.22,"
                 f"{zoom_filter}[bg];"
-                f"[bg][1:v]overlay=0:0,format=yuv420p[v]"
+                f"[bg][1:v]overlay=0:0:eof_action=repeat,format=yuv420p[v]"
             )
 
             tmp_clip = os.path.join(OUTPUT_DIR, f"_tmp_scene_{idx}_{random.randint(1000,9999)}.mp4")
             cmd_scene = [
                 FFMPEG_EXE, "-y",
-                "-loop", "1", "-i", img_p,
+                "-threads", "1",
+                "-filter_threads", "1",
+                "-filter_complex_threads", "1",
+                "-i", img_p,
                 "-i", overlay_png,
                 "-filter_complex", filter_complex,
                 "-map", "[v]",
                 "-c:v", "libx264",
-                "-preset", "veryfast",
-                "-crf", "19",
+                "-preset", "ultrafast",
+                "-x264-params", "rc-lookahead=8:ref=1:bframes=0",
+                "-crf", "22",
                 "-t", str(scene_duration),
                 "-an",
                 tmp_clip
@@ -875,6 +894,7 @@ def create_reels_video(
                 raise RuntimeError(f"Sahne {idx+1} FFmpeg hatası: {err_msg}")
             temp_clips.append(tmp_clip)
             temp_files.append(tmp_clip)
+            gc.collect()
 
         with open(concat_list_path, "w", encoding="utf-8") as cf:
             for tc in temp_clips:
@@ -887,6 +907,8 @@ def create_reels_video(
 
         cmd_mux = [
             FFMPEG_EXE, "-y",
+            "-threads", "1",
+            "-filter_threads", "1",
             "-f", "concat", "-safe", "0", "-i", concat_list_path,
             "-stream_loop", "-1", "-i", music_file,
             "-filter:a", audio_filter,
@@ -894,7 +916,7 @@ def create_reels_video(
             "-map", "1:a:0",
             "-c:v", "copy",
             "-c:a", "aac",
-            "-b:a", "192k",
+            "-b:a", "160k",
             "-t", str(total_dur),
             "-metadata", "comment=AI-generated media (http://cv.iptc.org/newscodes/digitalsourcetype/trainedAlgorithmicMedia)",
             "-movflags", "+faststart",
