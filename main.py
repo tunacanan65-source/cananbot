@@ -62,7 +62,7 @@ def health():
         "status": "online",
         "bot": "Canan Tuna AI Influencer",
         "platforms": ["Instagram", "Facebook", "Telegram"],
-        "schedule": "13:00 (4-Kare 16sn Reels) & 16:30 (Fotoğraf) & 20:30 (4-Kare 16sn Reels) + 10:30/23:00 Story + 7/24 Yorum Yanıtlayıcı",
+        "schedule": "13:00 (3-Sahneli 13.5sn Reels) & 16:30 (Fotoğraf) & 20:30 (3-Sahneli 13.5sn Reels) + 10:30/23:00 Story + 7/24 Yorum Yanıtlayıcı",
         "command": "Telegram'dan /paylas ile anında tetiklenebilir"
     })
 

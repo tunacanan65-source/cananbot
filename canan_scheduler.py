@@ -18,9 +18,9 @@ if sys.stdout.encoding != 'utf-8':
 TR_TZ = timezone(timedelta(hours=3))
 
 # Günlük 3 Ana Gönderi = Haftalık 21 Gönderi (Facebook 17 Gönderi Hedefini %100 Otomatik Tamamlar):
-# - 13:00 -> Öğlen Reels Videosu (4 Kare Hikaye Kurgulu, 16 sn, Etkileşim Yazılı)
+# - 13:00 -> Öğlen Reels Videosu (3 Kare Hikaye Kurgulu, 13.5 sn, Etkileşim Yazılı)
 # - 16:30 -> Her Gün Akşamüstü Vitrin Fotoğrafı
-# - 20:30 -> Akşam Reels Videosu (4 Kare Hikaye Kurgulu, 16 sn, Etkileşim Yazılı)
+# - 20:30 -> Akşam Reels Videosu (3 Kare Hikaye Kurgulu, 13.5 sn, Etkileşim Yazılı)
 SCHEDULE_SLOTS = [
     {
         "id": "noon_reels",
@@ -154,9 +154,9 @@ def run_scheduler():
     print("=" * 65)
     print("🚀 Canan Tuna 7/24 Otonom Zamanlayıcı, Story & Yorum Yanıtlayıcı Devrede!")
     print("📅 Günlük Ana Gönderi Planı (TSİ | Haftalık 21 Paylaşım):")
-    print("   - 13:00 (Telafi 13:00-16:15): Öğlen 4-Sahneli 16sn Reels + İlk Yorum")
+    print("   - 13:00 (Telafi 13:00-16:15): Öğlen 3-Sahneli 13.5sn Reels + İlk Yorum")
     print("   - 16:30 (Telafi 16:30-19:15): Günlük Vitrin Fotoğrafı + İlk Yorum")
-    print("   - 20:30 (Telafi 20:30-23:15): Akşam 4-Sahneli 16sn Reels + İlk Yorum")
+    print("   - 20:30 (Telafi 20:30-23:15): Akşam 3-Sahneli 13.5sn Reels + İlk Yorum")
     print("📲 Günlük Hikaye (Story) Planı: 10:30 Sabah & 23:00 Gece Story")
     print("💬 7/24 Otomatik Yorum Yanıtlayıcı: Her 12 dakikada bir FB + IG yorum taraması")
     print("=" * 65)

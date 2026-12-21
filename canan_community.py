@@ -1,9 +1,14 @@
 import os
 import sys
 import json
+import time
 import random
 import requests
 import config
+try:
+    import canan_writer
+except Exception:
+    canan_writer = None
 
 if sys.stdout.encoding != 'utf-8':
     try:
@@ -15,44 +20,62 @@ BASE_DIR = os.path.dirname(__file__)
 REPLIED_FILE = os.path.join(BASE_DIR, "replied_comments.json")
 
 # Paylaşım yapıldığı saniye Canan'ın kendi gönderisinin altına bıraktığı ilk yorumlar
+# (Tamamen %100 Meta-safe, şık yaşam, kahve/kış sohbeti ve 1-2-3. kare seçimi odaklı; alakasız oje/ayak metni yok!)
 FIRST_COMMENTS_VIDEO = [
-    "Yorumların hepsini tek tek okuyorum, en samimi yorumu yapanın profiline gizlice bakacağım 👀🔥",
-    "Sizce 1, 2, 3 yoksa 4. kare mi daha güzel olmuş? Seçiminizi aşağıya bekliyorum tatlım 👇💅",
-    "Ojemin rengine ve kombinime 10 üzerinden kaç veriyorsunuz? Dürüst olun ama 🙈💋",
-    "Son kareye kadar izleyenler kendisini belli etsin, favoriniz kaçıncı kare oldu? 👇✨",
-    "Açık renk oje mi yoksa koyu renk oje mi? Sizin favoriniz hangisi, yoruma yazın bakalım 👇🔥",
-    "Buraya bir kalp bırakan herkese benden de kocaman öpücükler, yorumlarda buluşalım mı? 🥰✨"
+    "Sizce 1, 2 yoksa 3. kare mi daha güzel olmuş? Seçiminizi aşağıya bekliyorum 👇✨",
+    "Bugünkü kombinime ve enerjime 10 üzerinden kaç veriyorsunuz? Dürüst yorumunuzu merak ediyorum 🥰",
+    "Yorumların hepsini tek tek okuyup cevaplıyorum, bu akşam kahve mi çay mı içiyorsunuz? ☕💬",
+    "Son kareye kadar izleyenler kendini belli etsin! Favoriniz kaçıncı kare oldu? 👇🔥",
+    "Bu tarz kış kombinlerini daha fazla paylaşayım mı? Fikrinizi aşağıya yazın bakalım ✨",
+    "Şehirde akşam yürüyüşü mü yoksa evde sıcak bir kupa eşliğinde film mi? Sen hangisisin? 💬"
 ]
 
 FIRST_COMMENTS_PHOTO = [
-    "Yorumların hepsini tek tek okuyorum, en tatlı yorumu yapanın profilini inceleyeceğim 👀💋",
-    "Bu kombinime ve enerjime 10 üzerinden kaç veriyorsunuz tatlım? Yoruma yazın 👇🔥",
-    "Bugün enerjim çok yüksek, bana eşlik edecek olanlar yoruma bir kalp bıraksın 🥰✨",
-    "Sence bu tarz bana yakışmış mı? Samimi fikrini aşağıya bekliyorum 👇💅"
+    "Bu kombinime ve enerjime 10 üzerinden kaç veriyorsunuz? Samimi fikrinizi aşağıya bekliyorum 👇✨",
+    "Yorumların hepsini tek tek okuyorum, gününüz nasıl geçiyor bakalım? ☕💬",
+    "Sizce bu renk ve tarz bana yakışmış mı? Dürüst olun ama 🙈✨",
+    "Bir sonraki paylaşım hangi konseptte olsun? Kafe, sokak stili yoksa evde akşam modu mu? 👇"
 ]
 
-# Takipçi yorumunun içeriğine göre Canan'ın vereceği akıllı & flörtöz cevaplar
-REPLIES_OJE_FEET = [
-    "Beğenmene çok sevindim tatlım, bir sonraki ojem hangi renk olsun sence? 💅🥰",
-    "Çok teşekkür ederim, ayak bakımına ve ojelerime çok özen gösteriyorum 🙈✨",
-    "Ojemin rengini beğenmen beni çok mutlu etti canım, senin favori rengin ne? 💅💋",
-    "Bakımlı olmayı seviyorum diyelim tatlım, çok teşekkür ederim güzel yorumun için! 🥰🔥"
+FACEBOOK_STARS_COMMENT_SUFFIXES = [
+    "Yeni içeriklerime destek olmak istersen ⭐ Yıldız bırakabilirsin, destek veren herkesin yorumuna tek tek dönüyorum ✨",
+    "İçeriklerimi beğeniyorsan ⭐ Yıldız göndererek destek olabilirsin, şimdiden çok teşekkür ederim 🤍",
+    "Yeni çekimlere ve kahve serilerime destek olmak istersen ⭐ Yıldız ile yanımda olabilirsin, yorumda buluşalım ✨"
+]
+
+# Takipçi yorumunun içeriğine göre Canan'ın vereceği akıllı & samimi cevaplar
+REPLIES_STARS_SUPPORT = [
+    "Yıldız desteğin için çok ama çok teşekkür ederim, yüzümü kocaman güldürdün! İyi ki varsın ⭐🥰",
+    "Ne kadar incesin, desteğin beni çok mutlu etti! Yeni içeriklerde görüşmek üzere ✨💛",
+    "Harikasın, bu güzel destek için yürekten teşekkürler! Her zaman yorumlarda bekliyorum ⭐🤍"
+]
+
+REPLIES_COFFEE_PLACE = [
+    "Kahve ve sıcak sohbet gibisi yok gerçekten, afiyetler olsun şimdiden! ☕✨",
+    "O mekanın atmosferine ben de bayılıyorum, bir dahaki sefere senin de favorini deneyeceğim! 😊",
+    "Kış akşamında sıcacık bir kupa bütün yorgunluğu alıyor değil mi? Çok teşekkür ederim yorumun için 🤍"
+]
+
+REPLIES_STYLE_COMPLIMENT = [
+    "Çok teşekkür ederim, bu kombini hazırlarken ben de çok severek seçmiştim! ✨🥰",
+    "Gözlükler ve kışlık tonlar benim de vazgeçilmezim oldu, beğenmene çok sevindim! 🤍",
+    "Güzel zevkin ve nazik yorumun için çok teşekkürler, bir sonraki kombin önerini de beklerim! 😊"
 ]
 
 REPLIES_SCENE_CHOICE = [
-    "Harika seçim tatlım, gözün kesinlikle güzelden anlıyor! 🔥🥰",
-    "Benim de gizli favorim tam olarak o kareydi, zevklerimiz çok benziyor! ✨💋",
-    "Sonuna kadar dikkatle izlemişsin, bayıldım seçimine canım! 🥰💅",
-    "O kareyi çekerken ben de çok keyif almıştım, beğenmene çok sevindim! 🔥✨"
+    "Harika seçim, gözün kesinlikle güzelden anlıyor! ✨🥰",
+    "Benim de gizli favorim tam olarak o kareydi, zevklerimiz çok benziyor! 😊",
+    "Sonuna kadar dikkatle izlemişsin, çok teşekkür ederim güzel seçimin için! 🤍",
+    "O kareyi paylaşırken ben de çok beğenmiştim, yorumun beni çok mutlu etti! ✨"
 ]
 
 REPLIES_GENERAL = [
-    "Çok tatlısın, güzel enerjin bana kadar geldi teşekkür ederim! 🥰✨",
-    "Yorumun yüzümü güldürdü tatlım, iyi ki varsın! 🔥💋",
-    "Çok teşekkür ederim canım, peki senin favori karen hangisi oldu? 👀✨",
-    "Güzel sözlerin için çok teşekkürler tatlım, kalp bıraktım sana! ❤️🥰",
-    "Senin güzel bakan gözlerin öyle görmüş canım, çok mutlu ettin beni! 🙈💋",
-    "Harikasın tatlım, yorumlarda seni görmek çok güzel! ✨🥰"
+    "Çok naziksin, güzel enerjin bana kadar geldi teşekkür ederim! 🥰✨",
+    "Yorumun yüzümü güldürdü, iyi ki buradasın! 🤍",
+    "Çok teşekkür ederim, peki senin favori karen hangisi oldu? 👀✨",
+    "Güzel sözlerin için çok teşekkürler, sana da harika bir gün dilerim! ❤️🥰",
+    "Senin güzel bakan gözlerin öyle görmüş, çok mutlu ettin beni! 😊",
+    "Harikasın, yorumlarda seni görmek çok güzel! ✨🥰"
 ]
 
 BAD_WORDS = (
@@ -80,11 +103,19 @@ def _save_replied(replied_set: set):
         pass
 
 
-def _pick_smart_reply(comment_text: str) -> str:
+def _pick_smart_reply(comment_text: str, author_name: str = "") -> str:
+    if canan_writer is not None:
+        ai_rep = canan_writer.generate_comment_reply(comment_text, author_name=author_name)
+        if ai_rep:
+            return ai_rep
     low = comment_text.lower()
-    if any(k in low for k in ("oje", "ayak", "tırnak", "pedikür", "kırmızı", "bordo", "renk", "parmak")):
-        return random.choice(REPLIES_OJE_FEET)
-    if any(k in low for k in ("1", "2", "3", "4", "kare", "birinci", "ikinci", "üçüncü", "dördüncü", "son", "hepsi")):
+    if any(k in low for k in ("yıldız", "yildiz", "star", "destek", "⭐", "🌟", "gönderdim", "attım")):
+        return random.choice(REPLIES_STARS_SUPPORT)
+    if any(k in low for k in ("kahve", "çay", "cay", "salep", "latte", "kafe", "mekan", "galata", "bebek", "nişantaşı", "istanbul", "kar", "yağmur", "pastane")):
+        return random.choice(REPLIES_COFFEE_PLACE)
+    if any(k in low for k in ("kombin", "kaban", "blazer", "kazak", "elbise", "gözlük", "renk", "şık", "tarz", "saç")):
+        return random.choice(REPLIES_STYLE_COMPLIMENT)
+    if any(k in low for k in ("1", "2", "3", "kare", "birinci", "ikinci", "üçüncü", "son", "hepsi")):
         return random.choice(REPLIES_SCENE_CHOICE)
     return random.choice(REPLIES_GENERAL)
 
@@ -107,12 +138,12 @@ def _is_own_or_unsafe_comment(text: str, author_name: str = "", author_id: str =
     return False
 
 
-def post_first_comment_instagram(media_id: str, is_video: bool = True) -> bool:
+def post_first_comment_instagram(media_id: str, is_video: bool = True, custom_message: str = None) -> bool:
     """Paylaşılan Instagram gönderisinin altına anında Canan'ın ilk etkileşim yorumunu bırakır."""
     token = getattr(config, "FACEBOOK_ACCESS_TOKEN", "")
     if not media_id or not token:
         return False
-    msg = random.choice(FIRST_COMMENTS_VIDEO if is_video else FIRST_COMMENTS_PHOTO)
+    msg = (custom_message or "").strip() or random.choice(FIRST_COMMENTS_VIDEO if is_video else FIRST_COMMENTS_PHOTO)
     try:
         r = requests.post(
             f"https://graph.facebook.com/v21.0/{media_id}/comments",
@@ -128,24 +159,42 @@ def post_first_comment_instagram(media_id: str, is_video: bool = True) -> bool:
     return False
 
 
-def post_first_comment_facebook(post_id: str, is_video: bool = True) -> bool:
-    """Paylaşılan Facebook Reels/Fotoğraf gönderisinin altına anında Canan'ın ilk yorumunu bırakır."""
+def post_first_comment_facebook(post_id: str, is_video: bool = True, fallback_id: str = None, custom_message: str = None) -> bool:
+    """
+    Paylaşılan Facebook Reels/Fotoğraf gönderisinin altına anında Canan'ın ilk yorumunu bırakır.
+    - FACEBOOK_STARS_ENABLED True iken nazik bir ⭐ Yıldız destek satırı ekler.
+    - Birincil ID (post_id) ve hata alırsa fallback_id (video_id) dener; gerekirse 6 sn sonra retry yapar.
+    """
     token = getattr(config, "FACEBOOK_ACCESS_TOKEN", "")
-    if not post_id or not token:
+    if not token or (not post_id and not fallback_id):
         return False
-    msg = random.choice(FIRST_COMMENTS_VIDEO if is_video else FIRST_COMMENTS_PHOTO)
-    try:
-        r = requests.post(
-            f"https://graph.facebook.com/v21.0/{post_id}/comments",
-            data={"message": msg, "access_token": token},
-            timeout=15
-        ).json()
-        if "id" in r:
-            print(f"📌 [Facebook İlk Yorum] Başarıyla bırakıldı: {msg}")
-            return True
-        print(f"⚠️ [Facebook İlk Yorum Uyarısı]: {r}")
-    except Exception as e:
-        print(f"⚠️ [Facebook İlk Yorum İstisnası]: {e}")
+
+    msg = (custom_message or "").strip() or random.choice(FIRST_COMMENTS_VIDEO if is_video else FIRST_COMMENTS_PHOTO)
+    if getattr(config, "FACEBOOK_STARS_ENABLED", False):
+        msg = f"{msg}\n\n{random.choice(FACEBOOK_STARS_COMMENT_SUFFIXES)}"
+
+    target_ids = []
+    if post_id:
+        target_ids.append(str(post_id))
+    if fallback_id and str(fallback_id) not in target_ids:
+        target_ids.append(str(fallback_id))
+
+    for attempt in range(2):
+        for tid in target_ids:
+            try:
+                r = requests.post(
+                    f"https://graph.facebook.com/v21.0/{tid}/comments",
+                    data={"message": msg, "access_token": token},
+                    timeout=15
+                ).json()
+                if "id" in r:
+                    print(f"📌 [Facebook İlk Yorum] Başarıyla bırakıldı (ID: {tid}): {msg[:70]}...")
+                    return True
+                print(f"⚠️ [Facebook İlk Yorum Uyarısı - {tid} / deneme {attempt+1}]: {r}")
+            except Exception as e:
+                print(f"⚠️ [Facebook İlk Yorum İstisnası - {tid}]: {e}")
+        if attempt == 0:
+            time.sleep(6)
     return False
 
 
@@ -186,7 +235,7 @@ def check_and_reply_comments():
                         replied_ids.add(cid)
                         continue
 
-                    reply_msg = _pick_smart_reply(ctext)
+                    reply_msg = _pick_smart_reply(ctext, author_name=cuser)
                     if cuser:
                         reply_msg = f"@{cuser} {reply_msg}"
 
@@ -202,53 +251,69 @@ def check_and_reply_comments():
         except Exception as e:
             print(f"⚠️ [IG Yorum Tarama Uyarısı]: {e}")
 
-    # 2. FACEBOOK YORUMLARI
+    # 2. FACEBOOK YORUMLARI (published_posts + video_reels birlikte taranır!)
     if page_id:
+        def _handle_fb_comments_list(comments_list: list):
+            nonlocal new_replies_count
+            for c in comments_list:
+                cid = c.get("id")
+                ctext = c.get("message", "")
+                from_obj = c.get("from") or {}
+                cuser = from_obj.get("name", "")
+                cuid = from_obj.get("id", "")
+                existing_replies = c.get("comments", {}).get("data", [])
+
+                if not cid or cid in replied_ids or existing_replies:
+                    continue
+                if _is_own_or_unsafe_comment(ctext, author_name=cuser, author_id=cuid):
+                    replied_ids.add(cid)
+                    continue
+
+                # Önce yorumu beğen
+                try:
+                    requests.post(
+                        f"https://graph.facebook.com/v21.0/{cid}/likes",
+                        data={"access_token": token},
+                        timeout=10
+                    )
+                except Exception:
+                    pass
+
+                reply_msg = _pick_smart_reply(ctext, author_name=cuser)
+                r_rep = requests.post(
+                    f"https://graph.facebook.com/v21.0/{cid}/comments",
+                    data={"message": reply_msg, "access_token": token},
+                    timeout=15
+                ).json()
+                replied_ids.add(cid)
+                if "id" in r_rep:
+                    new_replies_count += 1
+                    print(f"💬 [FB Yorum Yanıtlandı] {cuser}: '{ctext[:30]}' -> '{reply_msg}'")
+
         try:
             fb_url = (
                 f"https://graph.facebook.com/v21.0/{page_id}/published_posts"
                 f"?fields=id,comments.limit(15){{id,message,from,comments{{id}}}}"
-                f"&limit=6&access_token={token}"
+                f"&limit=8&access_token={token}"
             )
             resp_fb = requests.get(fb_url, timeout=15).json()
             for post in resp_fb.get("data", []):
-                comments = post.get("comments", {}).get("data", [])
-                for c in comments:
-                    cid = c.get("id")
-                    ctext = c.get("message", "")
-                    from_obj = c.get("from") or {}
-                    cuser = from_obj.get("name", "")
-                    cuid = from_obj.get("id", "")
-                    existing_replies = c.get("comments", {}).get("data", [])
-
-                    if not cid or cid in replied_ids or existing_replies:
-                        continue
-                    if _is_own_or_unsafe_comment(ctext, author_name=cuser, author_id=cuid):
-                        replied_ids.add(cid)
-                        continue
-
-                    # Önce yorumu beğen
-                    try:
-                        requests.post(
-                            f"https://graph.facebook.com/v21.0/{cid}/likes",
-                            data={"access_token": token},
-                            timeout=10
-                        )
-                    except Exception:
-                        pass
-
-                    reply_msg = _pick_smart_reply(ctext)
-                    r_rep = requests.post(
-                        f"https://graph.facebook.com/v21.0/{cid}/comments",
-                        data={"message": reply_msg, "access_token": token},
-                        timeout=15
-                    ).json()
-                    replied_ids.add(cid)
-                    if "id" in r_rep:
-                        new_replies_count += 1
-                        print(f"💬 [FB Yorum Yanıtlandı] {cuser}: '{ctext[:30]}' -> '{reply_msg}'")
+                _handle_fb_comments_list(post.get("comments", {}).get("data", []))
         except Exception as e:
-            print(f"⚠️ [FB Yorum Tarama Uyarısı]: {e}")
+            print(f"⚠️ [FB Gönderi Yorum Tarama Uyarısı]: {e}")
+
+        # Facebook Reels yorumları (video_reels endpoint'i üzerinden)
+        try:
+            reels_url = (
+                f"https://graph.facebook.com/v21.0/{page_id}/video_reels"
+                f"?fields=id,post_id,comments.limit(15){{id,message,from,comments{{id}}}}"
+                f"&limit=10&access_token={token}"
+            )
+            resp_reels = requests.get(reels_url, timeout=15).json()
+            for reel in resp_reels.get("data", []):
+                _handle_fb_comments_list(reel.get("comments", {}).get("data", []))
+        except Exception as e:
+            print(f"⚠️ [FB Reels Yorum Tarama Uyarısı]: {e}")
 
     _save_replied(replied_ids)
     if new_replies_count > 0:

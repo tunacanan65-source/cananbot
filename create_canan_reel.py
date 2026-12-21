@@ -1,5 +1,6 @@
 import os
 import sys
+import re
 import json
 import textwrap
 import subprocess
@@ -7,6 +8,11 @@ import random
 from datetime import datetime, timedelta
 import imageio_ffmpeg
 from PIL import Image, ImageDraw, ImageFont
+
+try:
+    import config
+except Exception:
+    config = None
 
 if sys.stdout.encoding != 'utf-8':
     try:
@@ -32,8 +38,21 @@ SUMMER_FILENAME_KEYWORDS = (
     "coral_mini_sunset", "silver_anklet_terrace", "denim_shorts_crop"
 )
 
+# SIKI BEYAZ LİSTE (STRICT ALLOWLIST):
+# Eski yüzlerce arşiv fotoğrafı GitHub'da kalsa bile %0 olasılıkla paylaşılır!
+# Yalnızca yeni seri ön ekleri (ocak, subat, mart, nisan, mayis, haziran, yeni) kabul edilir.
+STRICT_ALLOWLIST_PREFIXES = (
+    "canan_meta_ocak_", "canan_meta_subat_", "canan_meta_mart_",
+    "canan_meta_nisan_", "canan_meta_mayis_", "canan_meta_haziran_",
+    "canan_meta_yeni_"
+)
+
+# En üst öncelikli taze kış/yeni seri ön ekleri (havuzda taze oldukları sürece önce bunlar kullanılır)
+TIER1_FRESH_PREFIXES = STRICT_ALLOWLIST_PREFIXES + ("canan_meta_aralik_",)
+
 # Yeni nesil görsel ön ekleri (canan_meta_ = %100 Meta Para Kazanma Dostu yeni seri en üstte)
 NEW_GENERATION_PREFIXES = (
+    "canan_meta_ocak_", "canan_meta_aralik_",
     "canan_meta_", "canan_social_",
     "canan_sk_", "canan_p1_", "canan_p2_", "canan_p3_", "canan_p4_",
     "canan_p5_", "canan_p6_", "canan_sofa_kneel_", "canan_stocking_",
@@ -42,21 +61,61 @@ NEW_GENERATION_PREFIXES = (
 )
 
 # Facebook/Instagram 'Yaşla ilgili kurallar' ve Para Kazanma uyarısı doğuran cesur/yetişkin dosya anahtarları
-META_RISKY_FILENAME_KEYWORDS = (
-    "lace", "garter", "stocking", "corset", "lingerie", "bra", "panty", "bikini",
-    "swim", "pool", "beach", "yacht", "bed", "bedroom", "kneel", "micro_skirt",
-    "mini_skirt", "plaid", "school", "fishnet", "bare", "feet", "polish", "toes",
-    "cousin", "velvet", "satin", "nightgown", "robe", "slip", "curve", "lean_forward",
-    "highangle", "sofa_kneel", "sheer", "mesh", "slit", "bold_", "sk_", "p1_", "p2_",
-    "p3_", "p4_", "p5_", "p6_", "yoga", "squat", "booty", "shorts", "stretch",
-    "glamour", "backless", "plunge", "cutout", "unbuttoned", "bodycon"
+META_RISKY_PHRASES = (
+    "micro_skirt", "mini_skirt", "lean_forward", "sofa_kneel"
+)
+META_RISKY_TOKENS = {
+    "lace", "garter", "stocking", "stockings", "corset", "lingerie", "bra", "panty",
+    "panties", "bikini", "swim", "swimsuit", "pool", "beach", "yacht", "bed", "bedroom",
+    "kneel", "kneeling", "plaid", "school", "fishnet", "bare", "barelegs", "feet",
+    "polish", "toes", "cousin", "velvet", "satin", "nightgown", "robe", "slip", "curve",
+    "highangle", "sheer", "mesh", "slit", "bold", "sk", "p1", "p2", "p3", "p4", "p5",
+    "p6", "yoga", "squat", "booty", "shorts", "stretch", "glamour", "backless", "plunge",
+    "cutout", "unbuttoned", "bodycon"
+}
+
+# Kış sezonunda (Ekim-Nisan) düşük performanslı (112-155 izlenme) veya yazlık duran görsel anahtarları
+WINTER_OFFSEASON_OR_LOW_PERF_KEYWORDS = (
+    "cycling", "bicycle", "lilac", "sport_park", "jogging", "iced_coffee",
+    "tennis", "alacati", "executive", "office_sunset", "levent", "office_window",
+    "seaside_jogging", "summer", "sunbed", "bikini", "pool", "yacht", "beach"
 )
 
 
 def is_meta_safe_image(image_path: str) -> bool:
-    """Görselin Facebook/Instagram Para Kazanma & 18+ kısıtsız keşfet politikasına %100 uygun olup olmadığını döner."""
+    """
+    Görselin Facebook/Instagram Para Kazanma & 18+ kısıtsız keşfet politikasına %100 uygun olup olmadığını döner.
+    - STRICT_PREMIUM_ALLOWLIST True iken yalnızca yeni seri (canan_meta_ocak_ / subat_ / mart_ / ...) kabul edilir;
+      eski dandik/arşiv hiçbir görsel GitHub'da kalsa bile seçilemez.
+    - Token bazlı eşleşme sayesinde 'wardrobe' içindeki 'robe' veya 'library' içindeki 'bra' yanlışlıkla elenmez.
+    """
     fname = os.path.basename(image_path).lower()
-    return not any(k in fname for k in META_RISKY_FILENAME_KEYWORDS)
+    strict_on = True if config is None else bool(getattr(config, "STRICT_PREMIUM_ALLOWLIST", True))
+    if strict_on and not fname.startswith(STRICT_ALLOWLIST_PREFIXES):
+        return False
+    stem = os.path.splitext(fname)[0]
+    if any(p in stem for p in META_RISKY_PHRASES):
+        return False
+    tokens = set(t for t in re.split(r"[_\-\.\s]+", stem) if t)
+    if tokens & META_RISKY_TOKENS:
+        return False
+    return True
+
+
+def is_low_perf_or_offseason_image(image_path: str) -> bool:
+    """Kış döneminde (Ekim-Nisan) yazlık duran veya düşük performanslı (eski ofis/bisiklet/lilac spor vb.) görselleri tespit eder."""
+    if not is_cold_season():
+        return False
+    fname = os.path.basename(image_path).lower()
+    if fname.startswith(TIER1_FRESH_PREFIXES):
+        return False
+    return any(k in fname for k in WINTER_OFFSEASON_OR_LOW_PERF_KEYWORDS)
+
+
+def is_tier1_fresh_image(image_path: str) -> bool:
+    """Görselin en taze Tier-1 kış koleksiyonundan (ocak/aralik) olup olmadığını döner."""
+    fname = os.path.basename(image_path).lower()
+    return fname.startswith(TIER1_FRESH_PREFIXES)
 
 
 def is_new_generation_image(image_path: str) -> bool:
@@ -208,22 +267,101 @@ def get_short_hook_for_image(
         ])
 
     if is_last_scene:
-        final_hooks = [
-            "1, 2, 3 yoksa 4 mü? Yoruma yaz!",
-            "Favori karen hangisi? Numarasını yaz!",
-            "Son kare nasıl olmuş? 10 üzerinden kaç?"
-        ]
+        if num_scenes == 3:
+            final_hooks = [
+                "1, 2 yoksa 3. kare mi? Favorini yaz!",
+                "Bu kombinle akşam kahvesine çıkar mıydın?",
+                "Sence 10 üzerinden kaç puan? Yoruma yaz!",
+                "En beğendiğin kare hangisi oldu tatlım?",
+                "Bugünkü tarzım nasıl olmuş? Dürüst ol!"
+            ]
+        else:
+            final_hooks = [
+                "1, 2, 3 yoksa 4 mü? Yoruma yaz!",
+                "Favori karen hangisi? Numarasını yaz!",
+                "Son kare nasıl olmuş? 10 üzerinden kaç?"
+            ]
         return random.choice(final_hooks)
 
-    if scene_index == 0 and custom_hook and len(custom_hook.strip()) <= 55:
+    if scene_index == 0 and custom_hook and len(custom_hook.strip()) <= 58:
         return custom_hook.strip()
+
+    # Tema bazlı özgün, sohbet başlatıcı, insansı kış & akşam cümleleri (bayat şablonlar kaldırıldı!)
+    if any(k in fname for k in ("yilbasi", "nisantasi", "galata", "balat", "antika", "cukurcuma", "yagmur", "semsiye", "street", "kaban")):
+        street_hooks = [
+            "Bu soğukta sokak ışıkları başka güzel!",
+            "Kış kombini hazır, kabanın rengi nasıl?",
+            "İstanbul akşamında yürüyüşe çıkan var mı?",
+            "Senin favori İstanbul semtin hangisi?",
+            "Yağmurlu akşam mı karlı sabah mı?"
+        ]
+        return random.choice(street_hooks)
+
+    if any(k in fname for k in ("tiyatro", "theater", "opera", "fuaye", "galeri", "sergi", "museum", "blazer")):
+        culture_hooks = [
+            "Kadife blazer akşam moduna hazır mı?",
+            "Sanat molası! Bu tarz bana yakışmış mı?",
+            "Sence en şık akşam rengi hangisi?",
+            "Klasik şıklık mı spor şıklık mı?",
+            "Bugün biraz kültür ve sanat zamanı!"
+        ]
+        return random.choice(culture_hooks)
+
+    if any(k in fname for k in ("pastane", "patisserie", "salep", "cikolata", "chocolate", "kruvasan", "latte", "kafe", "cafe", "kahve", "coffee", "cay", "tea", "brunch", "waffle", "kahvalti")):
+        cafe_hooks = [
+            "Soğuk havanın ilacı belli! Sence ne?",
+            "Kahve mi sıcak çikolata mı? Seç bakalım!",
+            "Karşımdaki sandalye boş, kim eşlik ediyor?",
+            "Tarçınlı salep sevenler kendini belli etsin!",
+            "Bu saatte kahvesiz yapamayanlar burada mı?"
+        ]
+        return random.choice(cafe_hooks)
+
+    if any(k in fname for k in ("somine", "sapanca", "uludag", "kar", "snow", "chalet", "film", "plak", "kitap", "book", "library", "okuma")):
+        cozy_hooks = [
+            "Dışarısı buz gibi, içeride huzur var!",
+            "Kar manzarası mı şömine başı mı?",
+            "Bu akşam ne izliyoruz? Önerin var mı?",
+            "Sıcak bir kupa ve sakin bir akşam!",
+            "Evde geçirilen en güzel kış akşamı!"
+        ]
+        return random.choice(cozy_hooks)
+
+    if any(k in fname for k in ("vapur", "ferry", "bogaz", "bosphorus", "bebek", "sahil", "teras", "kis_bahcesi", "winter_garden", "dinner", "yemek", "bistro")):
+        bosphorus_hooks = [
+            "Boğaz havası her mevsim iyi geliyor!",
+            "Gece ışıkları mı gün batımı mı daha güzel?",
+            "Bu manzaraya çay mı kahve mi gider?",
+            "Kış bahçesinde akşam keyfi! Nasılım?",
+            "Akşam yemeğinde karşımda olsan ne söylerdin?"
+        ]
+        return random.choice(bosphorus_hooks)
+
+    if any(k in fname for k in ("ayna", "mirror", "wardrobe", "gardrop", "kombin", "grwm", "ceket", "elbise", "kazak", "sweater", "knit")):
+        mirror_hooks = [
+            "Çıkmadan son kontrol! Kombin nasıl?",
+            "Bu renkle dışarı çıkılır mı sence?",
+            "Kışlık trikolar mı blazer ceketler mi?",
+            "Bordo mu siyah mı daha çok yakışıyor?",
+            "Hazırlanma molası, puanın kaç?"
+        ]
+        return random.choice(mirror_hooks)
+
+    if any(k in fname for k in ("mutfak", "kitchen", "pasta", "makarna", "cooking", "baking", "cookies", "turk_kahvesi")):
+        kitchen_hooks = [
+            "Mutfakta keyifli bir mola! Kim geliyor?",
+            "Köpüklü Türk kahvesi hazır, nasıl olmuş?",
+            "Ev yapımı lezzetler gibisi yok!",
+            "Orta şekerli mi sade mi alırsın?"
+        ]
+        return random.choice(kitchen_hooks)
 
     if scene_index == 0:
         first_scene_hooks = [
-            "4. kareye kadar izle, sence hangisi?",
-            "1. mi yoksa son karedeki halim mi?",
-            "Bugünden 4 ayrı kare! En iyisi sonda",
-            "Hangi kare daha doğal? 4'te karar ver!"
+            "Bugünden 3 taze kare! Favorin hangisi?",
+            "Sence en doğal kare hangisi olmuş?",
+            "Günün enerjisi! Sonuna kadar izle",
+            "Yeni seri geldi, yorumunu bekliyorum!"
         ]
         if not any(k in fname for k in ("feet", "polish", "pedi", "toes", "anklet", "bikini", "swim", "pool", "yacht", "beach", "sunbed", "hammock", "shower", "jacuzzi")):
             return random.choice(first_scene_hooks)
@@ -323,10 +461,10 @@ def get_short_hook_for_image(
         return random.choice(lounge_hooks)
 
     general_hooks = [
-        "4. kareye kadar izle, sence hangisi?",
-        "1. mi yoksa son karedeki halim mi?",
-        "Bugünden 4 ayrı kare! En iyisi sonda",
-        "Hangi kare daha doğal? 4'te karar ver!"
+        "Bugünden 3 taze kare! Favorin hangisi?",
+        "Sence en şık kare hangisi olmuş?",
+        "Kış gününden küçük bir enerji notu!",
+        "Yorumda buluşalım, puanın kaç?"
     ]
     return random.choice(general_hooks)
 
@@ -413,15 +551,22 @@ def create_overlay_png(
     return out_png_path
 
 
-def create_story_image(image_path: str, story_text: str, output_jpg: str = None) -> str:
+def create_story_image(
+    image_path: str,
+    story_text: str,
+    output_jpg: str = None,
+    record_quarantine: bool = False
+) -> str:
     """
     Günlük Otomatik Hikaye (Story) için 1080x1920 dikey görselin üzerine
-    şık ve taşmayan bir hikaye notu işler ve kullanılan görseli 30 günlük karantinaya kaydeder.
+    şık ve taşmayan bir hikaye notu işler.
+    record_quarantine=False (varsayılan) iken 24 saatlik Story'ler 30 günlük ana Reels havuzunu tüketmez!
     """
     if not output_jpg:
         output_jpg = os.path.join(OUTPUT_DIR, f"story_{random.randint(1000, 9999)}.jpg")
 
-    mark_images_used([image_path])
+    if record_quarantine:
+        mark_images_used([image_path])
 
     img = Image.open(image_path).convert("RGB")
     target_w, target_h = 1080, 1920
@@ -487,18 +632,17 @@ def pick_background_music() -> str:
 
 def pick_companion_images(
     primary_image: str,
-    count: int = 3,
+    count: int = 2,
     extra_candidates: list = None,
     exclude_filenames: set = None,
     prefer_new_generation: bool = True,
     meta_safe_only: bool = False
 ) -> list:
     """
-    30 Günlük Sıfır-Tekrar Karantinalı & %100 Sabit İndeksli 4-Kare Seçici:
-    - Daha önce Reels'in herhangi bir karesinde, Fotoğrafta veya Story'de kullanılmış hiçbir görseli seçmez.
-    - Saate veya güne bağlı RASTGELE kayma yapmaz; her ana görselin kendine özgü sabit asal çarpanlı
-      indeksi vardır. Böylece Render sunucusu yeniden başlasa bile Instagram geçmişindeki her gönderinin
-      hangi 3 yan kareyi kullandığı %100 kesin olarak bilinir ve 30 gün boyunca ASLA tekrar etmez!
+    30 Günlük Sıfır-Tekrar Karantinalı & %100 Sabit İndeksli 3-Kare Seçici (1 ana + 2 yan = 13.5 sn Reels):
+    - Daha önce Reels'in herhangi bir karesinde veya Fotoğrafta kullanılmış hiçbir görseli seçmez.
+    - Kış sezonunda düşük performanslı/yazlık görselleri yan karelere sokmaz.
+    - Tier-1 yeni kış görsellerine (ocak/aralik) öncelik verir.
     """
     primary_abs = os.path.abspath(primary_image)
     primary_fname = os.path.basename(primary_abs)
@@ -515,17 +659,20 @@ def pick_companion_images(
             and os.path.abspath(p) != primary_abs
             and os.path.basename(p) not in quarantined
             and (not meta_safe_only or is_meta_safe_image(p))
+            and (not is_low_perf_or_offseason_image(p))
         ]
         if len(ordered) >= count:
             return ordered[:count]
 
-    all_imgs = sorted([
-        os.path.join(IMAGES_DIR, f)
-        for f in os.listdir(IMAGES_DIR)
-        if f.lower().endswith((".jpg", ".jpeg", ".png"))
-        and os.path.abspath(os.path.join(IMAGES_DIR, f)) != primary_abs
-        and (not meta_safe_only or is_meta_safe_image(f))
-    ])
+    all_imgs = []
+    if os.path.exists(IMAGES_DIR):
+        all_imgs = sorted([
+            os.path.join(IMAGES_DIR, f)
+            for f in os.listdir(IMAGES_DIR)
+            if f.lower().endswith((".jpg", ".jpeg", ".png"))
+            and os.path.abspath(os.path.join(IMAGES_DIR, f)) != primary_abs
+            and (not meta_safe_only or is_meta_safe_image(f))
+        ])
     # Kök dizine yüklenmiş canan_meta_* görselleri varsa (Render/GitHub kök yükleme uyumluluğu) onları da dahil et
     existing_names = {os.path.basename(p) for p in all_imgs}
     for f in sorted(os.listdir(BASE_DIR)):
@@ -542,10 +689,13 @@ def pick_companion_images(
         base_pool = [p for p in all_imgs if "canan_cousin_" not in os.path.basename(p).lower()]
 
     # Kış/Sonbahar (Ekim-Nisan) döneminde eğer ana görsel yazlık (#tbt) DEĞİLSE,
-    # yan karelere deniz/plaj/havuz/bikini görseli karıştırma!
+    # yan karelere deniz/plaj/havuz/bikini veya düşük performanslı eski ofis/bisiklet/lilac görseli karıştırma!
     primary_is_summer = is_summer_image(primary_abs)
     if is_cold_season() and not primary_is_summer:
-        seasonal_pool = [p for p in base_pool if not is_summer_image(p)]
+        seasonal_pool = [
+            p for p in base_pool
+            if not is_summer_image(p) and not is_low_perf_or_offseason_image(p)
+        ]
         if len(seasonal_pool) >= count:
             base_pool = seasonal_pool
 
@@ -553,13 +703,15 @@ def pick_companion_images(
     if len(fresh_pool) < count:
         fresh_pool = list(base_pool)
 
-    # ÖNCELİK KALKANI: Dünden itibaren üretilen 157 yeni görselden (etek/çorap, özel pozlar, pembe eşofman, sosyal yaşam)
-    # henüz kullanılmamış olanlar varsa, Reels'in 2., 3. ve 4. karelerini YALNIZCA bu yeni görsellerden karışık seç!
-    # Böylece eski ruj/oje/eski arşiv resimleri dönüp dolaşıp videolara girmez!
+    # ÖNCELİK KALKANI: Önce Tier-1 yeni kış görselleri (ocak/aralik), yoksa yeni nesil canan_meta_ havuzu!
     if prefer_new_generation:
-        new_gen_fresh = [p for p in fresh_pool if is_new_generation_image(p)]
-        if len(new_gen_fresh) >= count:
-            fresh_pool = new_gen_fresh
+        tier1_fresh = [p for p in fresh_pool if is_tier1_fresh_image(p)]
+        if len(tier1_fresh) >= count:
+            fresh_pool = tier1_fresh
+        else:
+            new_gen_fresh = [p for p in fresh_pool if is_new_generation_image(p)]
+            if len(new_gen_fresh) >= count:
+                fresh_pool = new_gen_fresh
 
     # Sabit (Zaman-Bağımsız) Deterministik Hash:
     # Ana görselin dosya adına göre sabit bir başlangıç noktası üretir; karantina seti (quarantined)
@@ -617,19 +769,20 @@ def create_reels_video(
     image_path: str,
     voice_text: str = None,
     output_mp4: str = None,
-    duration: float = 8.0,
+    duration: float = 13.5,
     motion_index: int = None,
     companion_images: list = None,
     hook_text: str = None,
     custom_scene_hooks: list = None,
     exclude_filenames: set = None,
-    meta_safe_only: bool = False
+    meta_safe_only: bool = False,
+    companion_count: int = 2
 ) -> str:
     """
-    Facebook & Instagram Para Kazanma ve Yüksek Etkileşim Kriterlerine Özel:
-    - 30 Günlük Karantina Kalkanı (Reels içi 4 kare dahil hiçbir fotoğraf tekrar etmez)
-    - Sağ üstte '1/4', '2/4', '3/4', '4/4' kare sayacı
-    - 1. karede sol üstte gerçekçi 'Takipçi Yorumu' balonu
+    Facebook & Instagram Para Kazanma (Yıldızlar dahil) ve Yüksek Etkileşim Kriterlerine Özel:
+    - 3 Sahneli 13.5 sn (4.5 sn/sahne) kurgu: izleyici kareyi gerçekten görür, ⭐ Yıldız veya yorum atmaya vakit bulur
+    - 30 Günlük Karantina Kalkanı (Reels içi 3 kare dahil hiçbir fotoğraf tekrar etmez)
+    - Sağ üstte '1 / 3', '2 / 3', '3 / 3' kare sayacı
     - İlk kareden (0.00 sn) itibaren %100 parlak ve net başlangıç
     """
     if not output_mp4:
@@ -641,13 +794,13 @@ def create_reels_video(
 
     companions = pick_companion_images(
         image_path,
-        count=3,
+        count=companion_count,
         extra_candidates=companion_images,
         exclude_filenames=exclude_filenames,
         meta_safe_only=meta_safe_only
     )
     scene_images = [image_path] + companions
-    # Kullanılan 4 görselin tamamını 30 günlük karantinaya kaydet!
+    # Kullanılan görsellerin tamamını 30 günlük karantinaya kaydet!
     mark_images_used(scene_images)
 
     num_scenes = len(scene_images)
@@ -662,7 +815,7 @@ def create_reels_video(
     follower_comm = get_follower_comment_for_image(image_path)
 
     print(
-        f"🎬 [4 Sahneli {int(round(duration))}sn Dinamik Reels] Üretiliyor: {[os.path.basename(p) for p in scene_images]} "
+        f"🎬 [{num_scenes} Sahneli {duration:.1f}sn Dinamik Reels] Üretiliyor: {[os.path.basename(p) for p in scene_images]} "
         f"| Müzik: {os.path.basename(music_file)}"
     )
 
@@ -760,7 +913,7 @@ def create_reels_video(
                 except Exception:
                     pass
 
-    print(f"✅ 4 Sahneli 16 Saniyelik Karantinalı Reels videosu üretildi: {output_mp4}")
+    print(f"✅ {num_scenes} Sahneli {total_dur:.1f} Saniyelik Karantinalı Reels videosu üretildi: {output_mp4}")
     return output_mp4
 
 

@@ -35,7 +35,7 @@ def post_to_telegram(image_path: str, caption: str) -> dict:
         return {"status": "error", "error": str(e)}
 
 
-def post_to_facebook(image_path: str, caption: str) -> dict:
+def post_to_facebook(image_path: str, caption: str, first_comment: str = None) -> dict:
     """Canan Tuna Facebook Sayfasına (Canan tunau) AI XMP etiketli fotoğraf yayınlar."""
     if not config.FACEBOOK_ACCESS_TOKEN or not config.FACEBOOK_PAGE_ID:
         return {"status": "error", "message": "Facebook yapılandırması eksik"}
@@ -58,15 +58,15 @@ def post_to_facebook(image_path: str, caption: str) -> dict:
                     )
                 except Exception:
                     pass
-                time.sleep(2)
-                canan_community.post_first_comment_facebook(post_id, is_video=False)
+                time.sleep(3)
+                canan_community.post_first_comment_facebook(post_id, is_video=False, fallback_id=res_json["id"], custom_message=first_comment)
                 return {"status": "success", "post_id": post_id}
             return {"status": "error", "error": res_json}
     except Exception as e:
         return {"status": "error", "error": str(e)}
 
 
-def post_to_instagram_photo(image_path: str, caption: str) -> dict:
+def post_to_instagram_photo(image_path: str, caption: str, first_comment: str = None) -> dict:
     """Canan Tuna Instagram hesabına (@canantuna_official) doğrudan AI etiketli fotoğraf yayınlar."""
     ig_id = getattr(config, "INSTAGRAM_ACCOUNT_ID", "17841458805624158")
     token = getattr(config, "FACEBOOK_ACCESS_TOKEN", "")
@@ -118,7 +118,7 @@ def post_to_instagram_photo(image_path: str, caption: str) -> dict:
             if "id" in r_pub:
                 media_id = r_pub["id"]
                 time.sleep(2)
-                canan_community.post_first_comment_instagram(media_id, is_video=False)
+                canan_community.post_first_comment_instagram(media_id, is_video=False, custom_message=first_comment)
                 return {"status": "success", "post_id": media_id}
             last_error = r_pub
         except Exception as e:
@@ -216,7 +216,7 @@ def post_to_facebook_story(story_image_path: str) -> dict:
         return {"status": "error", "error": str(e)}
 
 
-def publish_lifestyle_update(image_path: str, caption: str) -> dict:
+def publish_lifestyle_update(image_path: str, caption: str, fb_caption: str = None, first_comment: str = None) -> dict:
     """Hem Instagram, hem Facebook hem Telegram kanalına eşzamanlı yayınlar."""
     print("=" * 60)
     print("💃 Canan Tuna Yayına Başlıyor (3 Platform Birden)...")
@@ -227,10 +227,10 @@ def publish_lifestyle_update(image_path: str, caption: str) -> dict:
     tg_res = post_to_telegram(image_path, caption)
     print(f"📲 Telegram Paylaşımı: {'✅ BAŞARILI' if tg_res.get('status') == 'success' else '❌ ' + str(tg_res)}")
 
-    fb_res = post_to_facebook(image_path, caption)
+    fb_res = post_to_facebook(image_path, fb_caption or caption, first_comment=first_comment)
     print(f"📘 Facebook Paylaşımı: {'✅ BAŞARILI' if fb_res.get('status') == 'success' else '❌ ' + str(fb_res)}")
 
-    ig_res = post_to_instagram_photo(image_path, caption)
+    ig_res = post_to_instagram_photo(image_path, caption, first_comment=first_comment)
     print(f"📸 Instagram Paylaşımı: {'✅ BAŞARILI' if ig_res.get('status') == 'success' else '❌ ' + str(ig_res)}")
 
     return {

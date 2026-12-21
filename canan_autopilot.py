@@ -11,6 +11,10 @@ import life_scenarios
 import canan_engine
 import canan_community
 import create_canan_reel
+try:
+    import canan_writer
+except Exception:
+    canan_writer = None
 
 if sys.stdout.encoding != 'utf-8':
     try:
@@ -210,13 +214,14 @@ def get_30day_quarantined_filenames(recent_caps: list = None) -> set:
                     for cp in sc["companions"]:
                         quarantined.add(os.path.basename(cp))
                 elif sc.get("type") == "video":
-                    # Deterministik yan görselleri de karantinaya ekle (eski gönderiyse sadece eski havuzdan simüle et ki yeni 157 görseli yanlışlıkla karantinaya sokmasın!)
+                    # Deterministik yan görselleri de karantinaya ekle (3 sahne = 2 yan kare)
                     is_new_sc = create_canan_reel.is_new_generation_image(primary_p)
                     sim_comps = create_canan_reel.pick_companion_images(
                         primary_p,
-                        count=3,
+                        count=2,
                         exclude_filenames=quarantined,
-                        prefer_new_generation=is_new_sc
+                        prefer_new_generation=is_new_sc,
+                        meta_safe_only=True
                     )
                     for cp in sim_comps:
                         cp_name = os.path.basename(cp)
@@ -332,11 +337,15 @@ def pick_next_scenario(force_type: str = None, meta_safe_only: bool = True) -> d
             # Sadece 'bold' olanlara sıkışma! Tüm hiç paylaşılmamış (gezme, kafe, sinema, yemek dahil) senaryoları aç:
             base_unseen = list(unseen_scenarios)
 
-            # Kış aylarında #tbt izni yoksa bütün deniz/plaj/havuz/bikini senaryolarını havuzdan çıkar!
-            if cold_season and not allow_summer_tbt:
-                non_summer = [s for s in base_unseen if not is_summer_scenario(s)]
-                if non_summer:
-                    base_unseen = non_summer
+            # Kış aylarında #tbt izni yoksa bütün deniz/plaj/havuz/bikini ve düşük performanslı yazlık/eski ofis senaryolarını havuzdan çıkar!
+            if cold_season:
+                winter_clean = [
+                    s for s in base_unseen
+                    if not create_canan_reel.is_low_perf_or_offseason_image(s.get("image_path", ""))
+                    and (allow_summer_tbt or not is_summer_scenario(s))
+                ]
+                if winter_clean:
+                    base_unseen = winter_clean
 
             # Son 4 paylaşımda oje varsa oje senaryolarını havuzdan çıkar!
             if recent_4_has_oje:
@@ -344,15 +353,23 @@ def pick_next_scenario(force_type: str = None, meta_safe_only: bool = True) -> d
                 if non_oje:
                     base_unseen = non_oje
 
-            # YENİ ÜRETİLEN 157 GÖRSEL ÖNCELİĞİ:
-            # Dünden beri üretilen yeni görseller (etek/çorap, özel pozlar, pembe eşofman, sosyal yaşam) bitene kadar
-            # eski arşiv görsellerini (ruj sürme, eski salon vb.) kesinlikle seçme!
-            new_gen_unseen = [
+            # TIER-1 / TIER-2 ÖNCELİĞİ:
+            # 1) Tier-1: En yeni Ocak/Aralık kış serisi (canan_meta_ocak_ / canan_meta_aralik_)
+            # 2) Tier-2: Diğer taze Meta-safe yeni nesil görseller (canan_meta_08..14, 23 dahil)
+            tier1_unseen = [
                 s for s in base_unseen
-                if create_canan_reel.is_new_generation_image(s.get("image_path", ""))
+                if create_canan_reel.is_tier1_fresh_image(s.get("image_path", ""))
             ]
-            if new_gen_unseen:
-                base_unseen = new_gen_unseen
+            if tier1_unseen:
+                base_unseen = tier1_unseen
+                print(f"🔥 [Tier-1 Taze Kış Havuzu] {len(tier1_unseen)} adet yepyeni Ocak/Aralık senaryosu önceliklendirildi!")
+            else:
+                new_gen_unseen = [
+                    s for s in base_unseen
+                    if create_canan_reel.is_new_generation_image(s.get("image_path", ""))
+                ]
+                if new_gen_unseen:
+                    base_unseen = new_gen_unseen
 
             solo_unseen = [s for s in base_unseen if "kuzen_burcu" not in s["id"] and "cousin" not in s["id"]]
             if not solo_unseen:
@@ -380,10 +397,14 @@ def pick_next_scenario(force_type: str = None, meta_safe_only: bool = True) -> d
         # Tüm senaryolar en az 1 kez paylaşıldıysa, en eski paylaşılmış olan (30 gün = ~90 paylaşım öncesi) senaryolardan seç
         scored_scenarios.sort(key=lambda x: x[0], reverse=True)
         oldest_pool = [sc for dist, sc in scored_scenarios[:25] if dist >= 60] or [sc for _, sc in scored_scenarios[:15]]
-        if cold_season and not allow_summer_tbt:
-            non_summer_old = [s for s in oldest_pool if not is_summer_scenario(s)]
-            if non_summer_old:
-                oldest_pool = non_summer_old
+        if cold_season:
+            winter_clean_old = [
+                s for s in oldest_pool
+                if not create_canan_reel.is_low_perf_or_offseason_image(s.get("image_path", ""))
+                and (allow_summer_tbt or not is_summer_scenario(s))
+            ]
+            if winter_clean_old:
+                oldest_pool = winter_clean_old
         if recent_4_has_oje:
             non_oje_old = [s for s in oldest_pool if not is_oje_scenario(s)]
             if non_oje_old:
@@ -426,7 +447,7 @@ def pick_next_scenario(force_type: str = None, meta_safe_only: bool = True) -> d
     return chosen
 
 
-def post_to_instagram_reels(video_path: str, caption: str) -> dict:
+def post_to_instagram_reels(video_path: str, caption: str, first_comment: str = None) -> dict:
     """Canan Tuna Instagram hesabına (@canantuna_official) doğrudan Reels yayınlar."""
     ig_id = getattr(config, "INSTAGRAM_ACCOUNT_ID", "17841458805624158")
     token = getattr(config, "FACEBOOK_ACCESS_TOKEN", "")
@@ -523,7 +544,7 @@ def post_to_instagram_reels(video_path: str, caption: str) -> dict:
             if "id" in r_pub:
                 print(f"🎉 Instagram Reels Başarıyla Yayınlandı! ID: {r_pub['id']}")
                 time.sleep(2)
-                canan_community.post_first_comment_instagram(r_pub["id"], is_video=True)
+                canan_community.post_first_comment_instagram(r_pub["id"], is_video=True, custom_message=first_comment)
                 return {"status": "success", "post_id": r_pub["id"]}
             else:
                 last_error = r_pub
@@ -534,7 +555,31 @@ def post_to_instagram_reels(video_path: str, caption: str) -> dict:
     return {"status": "error", "error": last_error or "Reels yüklenemedi"}
 
 
-def post_to_facebook_reels(video_path: str, caption: str) -> dict:
+FACEBOOK_STARS_CAPTION_LINES = [
+    "Yeni içeriklerime ve kahve serilerime destek olmak istersen ⭐ Yıldız gönderebilirsin, çok teşekkür ederim 🤍",
+    "Bu tarz kış kombinlerini seviyorsan ⭐ Yıldız ile destek olup yorumda fikrini yazabilirsin ✨",
+    "İçeriklerim sana iyi geliyorsa ⭐ Yıldız göndererek yanımda olabilirsin, desteğin çok değerli 🤍",
+    "Bir sonraki durak neresi olsun? Fikrini yoruma yaz, istersen ⭐ Yıldız ile destek olabilirsin ✨"
+]
+
+
+def build_facebook_caption(caption: str, tags: str) -> str:
+    """
+    Facebook'a özel açıklama üretir (Instagram ve Telegram'a bulaşmaz).
+    config.FACEBOOK_STARS_ENABLED True olduğunda etiketlerden önce zarif, Meta politikalarına
+    %100 uygun bir ⭐ Yıldız destek çağrısı ekler.
+    """
+    clean_cap = (caption or "").strip()
+    clean_tags = (tags or "").strip()
+    if getattr(config, "FACEBOOK_STARS_ENABLED", False):
+        stars_line = random.choice(FACEBOOK_STARS_CAPTION_LINES)
+        if clean_tags:
+            return f"{clean_cap}\n\n{stars_line}\n\n{clean_tags}"
+        return f"{clean_cap}\n\n{stars_line}"
+    return f"{clean_cap}\n\n{clean_tags}".strip()
+
+
+def post_to_facebook_reels(video_path: str, caption: str, first_comment: str = None) -> dict:
     """Canan Tuna Facebook Sayfasına (Canan tunau) doğrudan resmi Facebook REELS yayınlar."""
     page_id = getattr(config, "FACEBOOK_PAGE_ID", "1355526950985735")
     token = getattr(config, "FACEBOOK_ACCESS_TOKEN", "")
@@ -595,9 +640,25 @@ def post_to_facebook_reels(video_path: str, caption: str) -> dict:
 
         if r_finish.get("success") or "id" in r_finish or "video_id" in r_finish or "post_id" in r_finish:
             print(f"🎉 Facebook REELS Başarıyla Yayınlandı! Video ID: {video_id}")
-            time.sleep(2)
-            canan_community.post_first_comment_facebook(video_id, is_video=True)
-            return {"status": "success", "post_id": video_id}
+            # Facebook Reels işlenmesi tamamlandıktan sonra post_id'yi yakalayıp ilk yorumu güvenilir şekilde bırak
+            time.sleep(10)
+            target_post_id = r_finish.get("post_id")
+            if not target_post_id:
+                try:
+                    r_meta = requests.get(
+                        f"https://graph.facebook.com/v21.0/{video_id}?fields=post_id&access_token={token}",
+                        timeout=12
+                    ).json()
+                    target_post_id = r_meta.get("post_id")
+                except Exception as me:
+                    print(f"⚠️ Facebook Reels post_id sorgu uyarısı: {me}")
+            canan_community.post_first_comment_facebook(
+                target_post_id or video_id,
+                is_video=True,
+                fallback_id=video_id,
+                custom_message=first_comment
+            )
+            return {"status": "success", "post_id": target_post_id or video_id}
         else:
             print(f"❌ Facebook Reels Finish Hatası: {r_finish}")
             return {"status": "error", "error": r_finish}
@@ -606,7 +667,7 @@ def post_to_facebook_reels(video_path: str, caption: str) -> dict:
         return _post_to_facebook_video_fallback(video_path, caption)
 
 
-def _post_to_facebook_video_fallback(video_path: str, caption: str) -> dict:
+def _post_to_facebook_video_fallback(video_path: str, caption: str, first_comment: str = None) -> dict:
     page_id = getattr(config, "FACEBOOK_PAGE_ID", "1355526950985735")
     token = getattr(config, "FACEBOOK_ACCESS_TOKEN", "")
     try:
@@ -618,8 +679,8 @@ def _post_to_facebook_video_fallback(video_path: str, caption: str) -> dict:
                 timeout=120
             ).json()
         if "id" in r_fb:
-            time.sleep(2)
-            canan_community.post_first_comment_facebook(r_fb["id"], is_video=True)
+            time.sleep(5)
+            canan_community.post_first_comment_facebook(r_fb["id"], is_video=True, fallback_id=r_fb["id"], custom_message=first_comment)
             return {"status": "success", "post_id": r_fb["id"]}
         return {"status": "error", "error": r_fb}
     except Exception as e:
@@ -633,18 +694,23 @@ def run_daily_story_post(slot_mode: str = "morning") -> bool:
     Son 30 günde Reels veya Gönderilerde kullanılmış hiçbir fotoğrafı Story'de tekrar kullanmaz!
     """
     images_dir = os.path.join(BASE_DIR, "assets", "images")
-    if not os.path.exists(images_dir):
-        return False
-
     quarantined_files = get_30day_quarantined_filenames()
 
-    all_imgs = sorted([
-        os.path.join(images_dir, f)
-        for f in os.listdir(images_dir)
-        if f.lower().endswith((".jpg", ".jpeg", ".png"))
-        and "canan_cousin_" not in f.lower()
-        and create_canan_reel.is_meta_safe_image(f)
-    ])
+    all_imgs = []
+    if os.path.exists(images_dir):
+        all_imgs = sorted([
+            os.path.join(images_dir, f)
+            for f in os.listdir(images_dir)
+            if f.lower().endswith((".jpg", ".jpeg", ".png"))
+            and "canan_cousin_" not in f.lower()
+            and create_canan_reel.is_meta_safe_image(f)
+        ])
+    existing_names = {os.path.basename(p) for p in all_imgs}
+    for f in sorted(os.listdir(BASE_DIR)):
+        if f.lower().startswith("canan_meta_") and f.lower().endswith((".jpg", ".jpeg", ".png")):
+            if f not in existing_names and create_canan_reel.is_meta_safe_image(f):
+                all_imgs.append(os.path.join(BASE_DIR, f))
+                existing_names.add(f)
     if not all_imgs:
         return False
 
@@ -694,7 +760,8 @@ def run_daily_story_post(slot_mode: str = "morning") -> bool:
 
     story_text = greetings[story_seq % len(greetings)]
     story_out = os.path.join(OUTPUT_DIR, f"story_{slot_mode}.jpg")
-    create_canan_reel.create_story_image(chosen_img, story_text, output_jpg=story_out)
+    # 24 saatlik Story'ler 30 günlük ana Reels havuzunu tüketmesin (record_quarantine=False)
+    create_canan_reel.create_story_image(chosen_img, story_text, output_jpg=story_out, record_quarantine=False)
 
     print(f"📲 [Otonom Hikaye - {slot_mode.upper()}] Paylaşılıyor: {os.path.basename(chosen_img)} | Not: '{story_text}'")
     r_ig = canan_engine.post_to_instagram_story(story_out)
@@ -724,16 +791,29 @@ def run_single_autopilot_post(force_type: str = None):
         print(f"❌ Görsel dosyası bulunamadı: {chosen_img}")
         return False
 
-    full_caption = f"{scenario['caption']}\n\n{scenario.get('tags', '')}"
+    ai_copy = {}
+    if canan_writer is not None:
+        try:
+            ai_copy = canan_writer.generate_post_copy(scenario, is_video=(media_type == "video")) or {}
+        except Exception as we:
+            print(f"⚠️ [Canan Writer] Yedek moda geçildi: {we}")
+            ai_copy = {}
+
+    caption_text = ai_copy.get("caption") or scenario["caption"]
+    scene_hooks = ai_copy.get("scene_hooks") or scenario.get("scene_hooks")
+    first_comment = ai_copy.get("first_comment")
+
+    full_caption = f"{caption_text}\n\n{scenario.get('tags', '')}".strip()
+    fb_caption = build_facebook_caption(caption_text, scenario.get("tags", ""))
     success_summary = {"telegram": False, "facebook": False, "instagram": False}
     used_companion_names = []
 
     if media_type == "video":
         out_video = os.path.join(OUTPUT_DIR, f"auto_{sc_id}.mp4")
-        print(f"🎬 Senaryo için estetik müzikli Full HD Reels videosu üretiliyor: {sc_id}...")
+        print(f"🎬 Senaryo için 3-Sahneli 13.5sn estetik Reels videosu üretiliyor: {sc_id}...")
         planned_companions = create_canan_reel.pick_companion_images(
             chosen_img,
-            count=3,
+            count=2,
             extra_candidates=scenario.get("companions"),
             exclude_filenames=quarantined_files,
             meta_safe_only=True
@@ -742,11 +822,13 @@ def run_single_autopilot_post(force_type: str = None):
         create_canan_reel.create_reels_video(
             chosen_img,
             output_mp4=out_video,
+            duration=13.5,
             companion_images=planned_companions,
             hook_text=scenario.get("hook"),
-            custom_scene_hooks=scenario.get("scene_hooks"),
+            custom_scene_hooks=scene_hooks,
             exclude_filenames=quarantined_files,
-            meta_safe_only=True
+            meta_safe_only=True,
+            companion_count=2
         )
 
         # 1. Telegram
@@ -767,9 +849,9 @@ def run_single_autopilot_post(force_type: str = None):
         except Exception as e:
             print("📲 Telegram Hatası:", e)
 
-        # 2. Facebook
+        # 2. Facebook (Yıldız destek satırı aktifse sadece FB açıklamasına eklenir)
         print("📘 Facebook Sayfasına Reels/Video Gönderiliyor (Canan tunau)...")
-        r_fb = post_to_facebook_reels(out_video, full_caption)
+        r_fb = post_to_facebook_reels(out_video, fb_caption, first_comment=first_comment)
         if r_fb.get("status") == "success":
             success_summary["facebook"] = True
             print(f"📘 Facebook Sonucu: ✅ BAŞARILI (ID: {r_fb.get('post_id')})")
@@ -779,7 +861,7 @@ def run_single_autopilot_post(force_type: str = None):
 
         # 3. Instagram Reels
         print("📸 Instagram'a Doğrudan Reels Gönderiliyor (@canantuna_official)...")
-        r_ig = post_to_instagram_reels(out_video, full_caption)
+        r_ig = post_to_instagram_reels(out_video, full_caption, first_comment=first_comment)
         if r_ig.get("status") == "success":
             success_summary["instagram"] = True
             print(f"📸 Instagram Sonucu: ✅ BAŞARILI (ID: {r_ig.get('post_id')})")
@@ -803,7 +885,12 @@ def run_single_autopilot_post(force_type: str = None):
     else:
         print("📸 Fotoğraf Paylaşımı Yapılıyor (Instagram + Facebook + Telegram)...")
         create_canan_reel.mark_images_used([chosen_img])
-        res = canan_engine.publish_lifestyle_update(chosen_img, full_caption)
+        res = canan_engine.publish_lifestyle_update(
+            chosen_img,
+            full_caption,
+            fb_caption=fb_caption,
+            first_comment=first_comment
+        )
         if res.get("telegram", {}).get("status") == "success":
             success_summary["telegram"] = True
         if res.get("facebook", {}).get("status") == "success":
