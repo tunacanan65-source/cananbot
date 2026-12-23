@@ -1,9 +1,5 @@
 {
   "posted_slots": {
-    "2026-12-09": [
-      "tw_photo_1_noon",
-      "tw_reels_1_primetime"
-    ],
     "2026-12-10": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
@@ -53,10 +49,12 @@
     "2026-12-22": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
+    ],
+    "2026-12-23": [
+      "tw_photo_1_noon"
     ]
   },
   "used_images": [
-    "canan_bare_03_emerald_corset_ruffle_skirt_chaise.jpg",
     "canan_sk_10_white_floral_mesh_side_slit_window.jpg",
     "canan_bold_lavender_gym_set.jpg",
     "canan_bold_ruby_halter_rooftop.jpg",
@@ -235,6 +233,7 @@
     "canan_meta_ocak_30_salon_koltuk_petrol_triko.jpg",
     "canan_meta_ocak_44_nisantasi_siyah_kaban_vitrin.jpg",
     "canan_meta_ocak_54_ayna_camel_blazer_kombin.jpg",
-    "canan_meta_ocak_17_ayna_aksam_bordo_elbise.jpg"
+    "canan_meta_ocak_17_ayna_aksam_bordo_elbise.jpg",
+    "canan_meta_ocak_22_salon_koltuk_krem_triko.jpg"
   ]
 }
