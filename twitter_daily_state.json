@@ -51,14 +51,11 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-24": [
-      "tw_photo_1_noon"
+      "tw_photo_1_noon",
+      "tw_reels_1_primetime"
     ]
   },
   "used_images": [
-    "canan_sofa_kneel_18_navy_plaid_pleated_skirt_white_fishnet.jpg",
-    "canan_bare_04_black_corset_white_tennis_skirt_rug.jpg",
-    "canan_bold_grey_shorts_floor.jpg",
-    "canan_art_gallery.jpg",
     "canan_p3_curve_13_black_latex_micro_shorts_white_lace_bed.jpg",
     "canan_pleated_skirt_fishnet_chair.jpg",
     "canan_sk_01_white_lace_red_leather_sofa.jpg",
@@ -234,6 +231,10 @@
     "canan_meta_ocak_03_karakoy_butik_kafe_latte.jpg",
     "canan_meta_ocak_49_moda_gunbatimi_vizon_kaban.jpg",
     "canan_meta_ocak_63_salon_koltuk_moka_somine.jpg",
-    "canan_meta_ocak_07_bebek_kis_sahil_yuruyusu.jpg"
+    "canan_meta_ocak_07_bebek_kis_sahil_yuruyusu.jpg",
+    "canan_meta_ocak_63_salon_koltuk_moka_somine.jpg",
+    "canan_meta_ocak_29_salon_koltuk_fildisi_triko.jpg",
+    "canan_meta_ocak_38_salon_koltuk_gri_triko.jpg",
+    "canan_meta_ocak_12_vapur_bogaz_kis_cayi.jpg"
   ]
 }
