@@ -221,6 +221,8 @@ def check_and_reply_comments():
                 f"&limit=6&access_token={token}"
             )
             resp = requests.get(ig_url, timeout=15).json()
+            if "error" in resp:
+                print(f"⚠️ [IG Yorum Listeleme API Hatası]: {resp['error']}")
             for media in resp.get("data", []):
                 comments = media.get("comments", {}).get("data", [])
                 for c in comments:
@@ -244,10 +246,12 @@ def check_and_reply_comments():
                         data={"message": reply_msg, "access_token": token},
                         timeout=15
                     ).json()
-                    replied_ids.add(cid)
                     if "id" in r_rep:
+                        replied_ids.add(cid)
                         new_replies_count += 1
                         print(f"💬 [IG Yorum Yanıtlandı] @{cuser}: '{ctext[:30]}' -> '{reply_msg}'")
+                    else:
+                        print(f"⚠️ [IG Yorum Yanıt API Hatası] @{cuser} ({cid}): {r_rep.get('error', r_rep)}")
         except Exception as e:
             print(f"⚠️ [IG Yorum Tarama Uyarısı]: {e}")
 
@@ -285,10 +289,12 @@ def check_and_reply_comments():
                     data={"message": reply_msg, "access_token": token},
                     timeout=15
                 ).json()
-                replied_ids.add(cid)
                 if "id" in r_rep:
+                    replied_ids.add(cid)
                     new_replies_count += 1
                     print(f"💬 [FB Yorum Yanıtlandı] {cuser}: '{ctext[:30]}' -> '{reply_msg}'")
+                else:
+                    print(f"⚠️ [FB Yorum Yanıt API Hatası] {cuser} ({cid}): {r_rep.get('error', r_rep)}")
 
         try:
             fb_url = (
@@ -297,6 +303,8 @@ def check_and_reply_comments():
                 f"&limit=8&access_token={token}"
             )
             resp_fb = requests.get(fb_url, timeout=15).json()
+            if "error" in resp_fb:
+                print(f"⚠️ [FB Gönderi Yorum API Hatası]: {resp_fb['error']}")
             for post in resp_fb.get("data", []):
                 _handle_fb_comments_list(post.get("comments", {}).get("data", []))
         except Exception as e:
@@ -310,6 +318,8 @@ def check_and_reply_comments():
                 f"&limit=10&access_token={token}"
             )
             resp_reels = requests.get(reels_url, timeout=15).json()
+            if "error" in resp_reels:
+                print(f"⚠️ [FB Reels Yorum API Hatası]: {resp_reels['error']}")
             for reel in resp_reels.get("data", []):
                 _handle_fb_comments_list(reel.get("comments", {}).get("data", []))
         except Exception as e:

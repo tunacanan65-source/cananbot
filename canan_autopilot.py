@@ -233,11 +233,36 @@ def get_30day_quarantined_filenames(recent_caps: list = None) -> set:
                     )
                     for cp in sim_comps:
                         cp_name = os.path.basename(cp)
-                        if not cp_name.startswith("canan_meta_"):
-                            quarantined.add(cp_name)
+                        quarantined.add(cp_name)
                 break
 
     return quarantined
+
+
+DYNAMIC_YENI_HOOKS = [
+    "Bugün enerjim yerinde, senin günün nasıl geçiyor?",
+    "Anı yakaladık, sence nasıl olmuş?",
+    "Günün en güzel karesi benden gelsin.",
+    "Farklı bir ortam, bambaşka bir enerji.",
+    "Bu tarz kombinleri sevenler burda mı?",
+    "Kısa bir mola ve güzel bir kare.",
+    "Bugün keyfim yerinde, selamlar.",
+    "Bir sonraki durak neresi olsun?",
+    "Doğal haliyle günün özeti.",
+    "Hangi detayı daha çok beğendin?",
+]
+
+DYNAMIC_YENI_CAPTIONS = [
+    "Bugün bambaşka bir enerjiyle günü yakaladık! Bu tarz doğal kareleri seviyorsan yorumda fikrini yaz, selamlar herkese.",
+    "Gün koşturmacası arasında küçük ama çok güzel bir mola... Sen bugün gününe nasıl başladın?",
+    "Yeni mekanlar, farklı pozlar, taze bir hava! Bu kare sence nasıl olmuş, yorumlarda buluşalım.",
+    "Bazen tek bir güzel kare bütün günün modunu değiştiriyor. Senin favori anın günün hangi saati?",
+    "Doğal, sade ve keyifli bir gün daha... Bir sonraki paylaşım nerede olsun, önerin var mı?",
+    "Her güne farklı bir renk, farklı bir ruh hali katmaya devam. Bugün en çok neye güldün?",
+    "Kamera arkasında bolca kahkaha, önünde ise böyle samimi bir an! Beğendiysen kalbini bırakabilirsin.",
+    "Günün koşuşturmasından sıyrılıp kendime ayırdığım o güzel dakikadan bir kare. Herkese harika bir gün!",
+    "Bu aralar en çok bu tarz rahat ama özenli kombinlere elim gidiyor. Sence nasıl durmuş?",
+]
 
 
 def pick_next_scenario(force_type: str = None, meta_safe_only: bool = True) -> dict:
@@ -263,6 +288,44 @@ def pick_next_scenario(force_type: str = None, meta_safe_only: bool = True) -> d
                 sc_copy = dict(sc)
                 sc_copy["image_path"] = root_alt
                 all_scenarios.append(sc_copy)
+
+    # Kök dizin ve assets/images/ içindeki life_scenarios.py'de kayıtlı olmayan tüm yeni Meta-safe görselleri
+    # (ör. canan_meta_yeni_001..400.jpg) dinamik senaryo olarak otomatik havuza ekle!
+    existing_img_names = {os.path.basename(sc.get("image_path", "")).lower() for sc in all_scenarios if sc.get("image_path")}
+    scan_dirs = [os.path.join(BASE_DIR, "assets", "images"), BASE_DIR]
+    dynamic_added = 0
+    for sdir in scan_dirs:
+        if not os.path.isdir(sdir):
+            continue
+        for fname in sorted(os.listdir(sdir)):
+            fl = fname.lower()
+            if not fl.endswith((".jpg", ".jpeg", ".png")):
+                continue
+            if fl in existing_img_names:
+                continue
+            fp = os.path.join(sdir, fname)
+            if not os.path.isfile(fp):
+                continue
+            if meta_safe_only and not create_canan_reel.is_meta_safe_image(fp):
+                continue
+            stem = os.path.splitext(fname)[0]
+            h_idx = sum((i + 1) * ord(ch) for i, ch in enumerate(stem))
+            cap_main = DYNAMIC_YENI_CAPTIONS[h_idx % len(DYNAMIC_YENI_CAPTIONS)]
+            all_scenarios.append({
+                "id": stem,
+                "type": "video",
+                "category": "lifestyle",
+                "image_path": fp,
+                "hook": DYNAMIC_YENI_HOOKS[h_idx % len(DYNAMIC_YENI_HOOKS)],
+                "caption": cap_main,
+                "alt_captions": [c for c in DYNAMIC_YENI_CAPTIONS if c != cap_main],
+                "signatures": [],
+                "tags": "#canantuna #istanbul #günlükstil #reels #keşfet",
+            })
+            existing_img_names.add(fl)
+            dynamic_added += 1
+    if dynamic_added > 0:
+        print(f"🆕 [Dinamik Görsel Havuzu] {dynamic_added} adet yeni görsel otomatik olarak ana havuza eklendi.")
     if not all_scenarios:
         return None
 
@@ -369,8 +432,16 @@ def pick_next_scenario(force_type: str = None, meta_safe_only: bool = True) -> d
                 if create_canan_reel.is_tier1_fresh_image(s.get("image_path", ""))
             ]
             if tier1_unseen:
-                base_unseen = tier1_unseen
-                print(f"🔥 [Tier-1 Taze Kış Havuzu] {len(tier1_unseen)} adet yepyeni Ocak/Aralık senaryosu önceliklendirildi!")
+                yeni_unseen = [
+                    s for s in tier1_unseen
+                    if os.path.basename(s.get("image_path", "")).lower().startswith("canan_meta_yeni_")
+                ]
+                if yeni_unseen:
+                    base_unseen = yeni_unseen
+                    print(f"🎲 [Yeni Karışık Havuz] {len(yeni_unseen)} adet taze canan_meta_yeni_* görseli arasından rastgele seçilecek!")
+                else:
+                    base_unseen = tier1_unseen
+                    print(f"🔥 [Tier-1 Taze Kış Havuzu] {len(tier1_unseen)} adet yepyeni Ocak/Aralık senaryosu önceliklendirildi!")
             else:
                 new_gen_unseen = [
                     s for s in base_unseen
