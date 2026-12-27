@@ -1,9 +1,5 @@
 {
   "posted_slots": {
-    "2026-12-13": [
-      "tw_photo_1_noon",
-      "tw_reels_1_primetime"
-    ],
     "2026-12-14": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
@@ -55,10 +51,12 @@
     "2026-12-26": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
+    ],
+    "2026-12-27": [
+      "tw_photo_1_noon"
     ]
   },
   "used_images": [
-    "canan_mini_skirt_lace_stockings_sofa.jpg",
     "canan_sk_34_white_lace_black_corset_emerald_satin_bed.jpg",
     "canan_bookstore_cafe.jpg",
     "canan_feet_rose_polish_carpet.jpg",
@@ -237,6 +235,7 @@
     "canan_meta_yeni_207.jpg",
     "canan_meta_yeni_103.jpg",
     "canan_meta_yeni_067.jpg",
-    "canan_meta_yeni_081.jpg"
+    "canan_meta_yeni_081.jpg",
+    "canan_meta_yeni_111.jpg"
   ]
 }
