@@ -53,14 +53,11 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-27": [
-      "tw_photo_1_noon"
+      "tw_photo_1_noon",
+      "tw_reels_1_primetime"
     ]
   },
   "used_images": [
-    "canan_sk_34_white_lace_black_corset_emerald_satin_bed.jpg",
-    "canan_bookstore_cafe.jpg",
-    "canan_feet_rose_polish_carpet.jpg",
-    "canan_stocking_37_white_lace_burgundy_corset_leather_sofa.jpg",
     "canan_p5_sideseat_dark_sofa_barelegs_plaid_skirt.jpg",
     "canan_social_sunday_breakfast_tea.jpg",
     "canan_feet_emerald_polish_velvet.jpg",
@@ -236,6 +233,10 @@
     "canan_meta_yeni_103.jpg",
     "canan_meta_yeni_067.jpg",
     "canan_meta_yeni_081.jpg",
-    "canan_meta_yeni_111.jpg"
+    "canan_meta_yeni_111.jpg",
+    "canan_meta_yeni_301.jpg",
+    "canan_meta_yeni_216.jpg",
+    "canan_meta_yeni_213.jpg",
+    "canan_meta_yeni_261.jpg"
   ]
 }
