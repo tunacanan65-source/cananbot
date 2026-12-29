@@ -53,14 +53,11 @@
       "tw_reels_1_primetime"
     ],
     "2026-12-29": [
-      "tw_photo_1_noon"
+      "tw_photo_1_noon",
+      "tw_reels_1_primetime"
     ]
   },
   "used_images": [
-    "canan_bold_black_satin_balcony.jpg",
-    "canan_meta_33_evening_shopping_lights.jpg",
-    "canan_meta_18_art_museum_exhibition.jpg",
-    "canan_sk_38_white_lace_coral_corset_black_skirt_sofa.jpg",
     "canan_meta_21_car_drive_coffee_break.jpg",
     "canan_meta_28_cat_cafe_istanbul.jpg",
     "canan_meta_06_bebek_brunch_croissant.jpg",
@@ -236,6 +233,10 @@
     "canan_meta_yeni_296.jpg",
     "canan_meta_yeni_335.jpg",
     "canan_meta_ocak_36_salon_koltuk_gulkurusu_triko.jpg",
-    "canan_meta_yeni_128.jpg"
+    "canan_meta_yeni_128.jpg",
+    "canan_meta_yeni_034.jpg",
+    "canan_meta_yeni_198.jpg",
+    "canan_meta_yeni_287.jpg",
+    "canan_meta_ocak_41_ayna_zumrut_kis_elbise.jpg"
   ]
 }
