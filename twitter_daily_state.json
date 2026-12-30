@@ -1,9 +1,5 @@
 {
   "posted_slots": {
-    "2026-12-16": [
-      "tw_photo_1_noon",
-      "tw_reels_1_primetime"
-    ],
     "2026-12-17": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
@@ -55,10 +51,12 @@
     "2026-12-29": [
       "tw_photo_1_noon",
       "tw_reels_1_primetime"
+    ],
+    "2026-12-30": [
+      "tw_photo_1_noon"
     ]
   },
   "used_images": [
-    "canan_meta_21_car_drive_coffee_break.jpg",
     "canan_meta_28_cat_cafe_istanbul.jpg",
     "canan_meta_06_bebek_brunch_croissant.jpg",
     "canan_meta_35_spice_bazaar_herbal_tea.jpg",
@@ -237,6 +235,7 @@
     "canan_meta_yeni_034.jpg",
     "canan_meta_yeni_198.jpg",
     "canan_meta_yeni_287.jpg",
-    "canan_meta_ocak_41_ayna_zumrut_kis_elbise.jpg"
+    "canan_meta_ocak_41_ayna_zumrut_kis_elbise.jpg",
+    "canan_meta_yeni_200.jpg"
   ]
 }
