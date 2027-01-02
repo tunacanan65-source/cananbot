@@ -75,11 +75,13 @@ def post_to_instagram_photo(image_path: str, caption: str, first_comment: str = 
     img_name = os.path.basename(image_path)
     base_url = getattr(config, "BASE_URL", "https://cananbot.onrender.com").rstrip("/")
 
-    candidate_urls = [
-        f"{base_url}/media/{tagged_name}",
-        f"{base_url}/images/{img_name}",
-        f"{base_url}/media/{img_name}"
-    ]
+    candidate_urls = []
+    if os.environ.get("GITHUB_ACTIONS", "").lower() != "true":
+        candidate_urls = [
+            f"{base_url}/media/{tagged_name}",
+            f"{base_url}/images/{img_name}",
+            f"{base_url}/media/{img_name}"
+        ]
 
     try:
         with open(tagged_path, "rb") as f:
@@ -88,6 +90,14 @@ def post_to_instagram_photo(image_path: str, caption: str, first_comment: str = 
                 candidate_urls.append(r_up.text.strip())
     except Exception as e:
         print(f"Catbox uyarısı: {e}")
+
+    try:
+        with open(tagged_path, "rb") as f:
+            r_tf = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": f}, timeout=25).json()
+            if r_tf.get("status") == "success":
+                candidate_urls.append(r_tf["data"]["url"].replace("tmpfiles.org/", "tmpfiles.org/dl/"))
+    except Exception as e:
+        print(f"Tmpfiles uyarısı: {e}")
 
     last_error = None
     for img_url in candidate_urls:
@@ -136,12 +146,21 @@ def post_to_instagram_story(story_image_path: str) -> dict:
     img_name = os.path.basename(story_image_path)
     base_url = getattr(config, "BASE_URL", "https://cananbot.onrender.com").rstrip("/")
 
-    candidate_urls = [f"{base_url}/media/{tagged_name}", f"{base_url}/media/{img_name}"]
+    candidate_urls = []
+    if os.environ.get("GITHUB_ACTIONS", "").lower() != "true":
+        candidate_urls = [f"{base_url}/media/{tagged_name}", f"{base_url}/media/{img_name}"]
     try:
         with open(tagged_path, "rb") as f:
             r_up = requests.post("https://catbox.moe/user/api.php", data={"reqtype": "fileupload"}, files={"fileToUpload": f}, timeout=25)
             if r_up.status_code == 200 and r_up.text.strip().startswith("http"):
                 candidate_urls.append(r_up.text.strip())
+    except Exception:
+        pass
+    try:
+        with open(tagged_path, "rb") as f:
+            r_tf = requests.post("https://tmpfiles.org/api/v1/upload", files={"file": f}, timeout=25).json()
+            if r_tf.get("status") == "success":
+                candidate_urls.append(r_tf["data"]["url"].replace("tmpfiles.org/", "tmpfiles.org/dl/"))
     except Exception:
         pass
 

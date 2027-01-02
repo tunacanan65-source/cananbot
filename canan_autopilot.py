@@ -533,8 +533,9 @@ def post_to_instagram_reels(video_path: str, caption: str, first_comment: str = 
     video_filename = os.path.basename(video_path)
 
     candidate_urls = []
-    base_url = getattr(config, "BASE_URL", "https://cananbot.onrender.com").rstrip("/")
-    candidate_urls.append(f"{base_url}/media/{video_filename}")
+    if os.environ.get("GITHUB_ACTIONS", "").lower() != "true":
+        base_url = getattr(config, "BASE_URL", "https://cananbot.onrender.com").rstrip("/")
+        candidate_urls.append(f"{base_url}/media/{video_filename}")
 
     try:
         with open(video_path, "rb") as f:
