@@ -1,0 +1,90 @@
+name: Canan Tuna - Facebook + Instagram + Telegram 7/24 Bulut
+
+on:
+  schedule:
+    # TSİ (UTC+3) günlük 5 slot:
+    - cron: '30 7 * * *'   # 10:30 TSİ Sabah Story
+    - cron: '0 10 * * *'   # 13:00 TSİ Öğlen Reels
+    - cron: '30 13 * * *'  # 16:30 TSİ Akşamüstü Fotoğraf
+    - cron: '30 17 * * *'  # 20:30 TSİ Akşam Reels
+    - cron: '0 20 * * *'   # 23:00 TSİ Gece Story
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Çalıştırma modu'
+        required: true
+        default: 'auto'
+        type: choice
+        options:
+          - auto
+          - reels
+          - photo
+          - morning_story
+          - night_story
+          - comments_only
+
+concurrency:
+  group: canan-meta-cloud
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  meta_post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      TZ: Europe/Istanbul
+      PYTHONUNBUFFERED: "1"
+      FACEBOOK_STARS_ENABLED: "true"
+      STRICT_PREMIUM_ALLOWLIST: "true"
+      FACEBOOK_ACCESS_TOKEN: ${{ secrets.FACEBOOK_ACCESS_TOKEN }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+    steps:
+      - name: Kodu cek
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Bot durum dosyalarini cek (bot-state dali)
+        run: |
+          if git fetch --depth 1 origin bot-state:refs/remotes/origin/bot-state 2>/dev/null; then
+            git worktree add .state origin/bot-state
+          else
+            git worktree add --orphan -b bot-state .state
+          fi
+          for f in posted_history.json used_images_quarantine.json replied_comments.json meta_story_state.json; do
+            [ -f ".state/$f" ] && cp ".state/$f" . ;
+          done; true
+
+      - name: Python kur
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+
+      - name: Paketleri kur
+        run: pip install -q requests pillow imageio-ffmpeg
+
+      - name: Canan Tuna Paylasim & Yorum Taramasi
+        run: python meta_cloud_runner.py --mode "${{ github.event.inputs.mode || 'auto' }}"
+
+      - name: Bot durumunu kaydet (bot-state dali)
+        if: always()
+        run: |
+          cd .state
+          git checkout -B bot-state 2>/dev/null || true
+          for f in posted_history.json used_images_quarantine.json replied_comments.json meta_story_state.json; do
+            [ -f "../$f" ] && cp "../$f" . ;
+          done
+          git config user.name "canan-bot"
+          git config user.email "canan-bot@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -q -m "meta bot durumu guncellendi [skip ci]"
+            git pull --rebase origin bot-state 2>/dev/null || true
+            git push -q origin HEAD:bot-state
+          fi
